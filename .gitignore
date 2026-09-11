@@ -27,3 +27,6 @@ credentials.json
 # Exclusões de SO
 .DS_Store
 Thumbs.db
+
+# Arquivos csv das tabelas do banco de dados
+data*
