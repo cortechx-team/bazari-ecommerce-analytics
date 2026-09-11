@@ -10,6 +10,8 @@ Este guia estabelece a estrutura de pastas, fluxo de branches e o template ofici
 bazari-ecommerce-analytics/
 ├── .github/
 │   └── PULL_REQUEST_TEMPLATE.md
+├── Ingestion/                 # Scripts de extração/ingestão de dados da API
+│   └── json_server_api/       # Extração da API bazari-server (json-server)
 ├── dbt_project/              # Projeto dbt Core (Staging -> Intermediate -> Marts)
 │   ├── models/
 ├── ml/                       # Pipelines, scripts e modelos de Machine Learning
