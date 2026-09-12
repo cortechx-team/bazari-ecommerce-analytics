@@ -42,7 +42,7 @@ Dependências: `requests` (`pip install requests`).
 
 ## 📅 Frequência esperada
 
-*A definir junto ao squad* 
+*Semanal*
 
 ## 📝 Notas
 
