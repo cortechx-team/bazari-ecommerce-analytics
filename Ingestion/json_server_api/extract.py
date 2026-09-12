@@ -1,3 +1,9 @@
+"""
+Script de Ingestão de Dados - API Bazari
+Objetivo: Consumir endpoints da API (produtos, sellers, categorias) com 
+resiliência (retries) e salvar os dados brutos (Raw) em formato JSON.
+"""
+
 import json
 from datetime import datetime
 from pathlib import Path
@@ -16,6 +22,11 @@ MAX_RETRIES = 3
 RETRY_DELAY = 5
 
 def fetch_endpoint_data(base_url: str, endpoint: str) -> dict | list | None:
+    """
+    Realiza a requisição GET para um endpoint específico da API.
+    Possui sistema de retentativa embutido para lidar com indisponibilidade temporária.
+    """
+    
     url = f"{base_url}/{endpoint}"
 
     for attempt in range(1, MAX_RETRIES + 1):
@@ -48,6 +59,10 @@ def save_data_to_json(data: dict | list, filename_prefix: str, output_dir: Path)
         json.dump(data, f, indent=4, ensure_ascii=False)
 
 def main():
+    """
+    Função orquestradora: itera sobre todos os endpoints e executa o pipeline
+    de extração e salvamento para cada um deles.
+    """
     for endpoint in ENDPOINTS:
         data = fetch_endpoint_data(BASE_URL, endpoint)
         if data is not None:
