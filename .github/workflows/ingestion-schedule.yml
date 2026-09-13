@@ -1,0 +1,25 @@
+# Nome exibido na aba Actions do GitHub
+name: Ingestao semanal Bazari
+# Define quando esse workflow roda sozinho
+on:
+  # Agendamento Automático (cron)
+   schedule:
+    # Toda a segunda-feira as 6h da manha
+    - cron: '0 6 * * 1'
+   workflow_dispatch: {}
+# Define o que será executado quando o gatilho disparar
+jobs:
+    extrair_dados:
+      # Pede uma maquna virtual temporaria com Linux
+       runs-on: ubuntu-latest
+       steps:
+          # Baixa o codigo do repostio dentro da maquina temporaria
+          - uses: actions/checkout@v4
+          # Instala o Python na maquina temporaria
+          - uses: actions/setup-python@v5
+            with:
+             python-version: '3.11'
+          # Instala a unica dependecia que o extract.py precisa
+          - run: pip install requests
+          # Executa o script de extracao de fato
+          - run: python Ingestion/json_server_api/extract.py 
