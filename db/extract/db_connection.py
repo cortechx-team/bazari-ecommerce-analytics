@@ -1,10 +1,18 @@
 import os
 import math
 import time
+import logging
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dotenv import load_dotenv
 from supabase import Client, create_client
+
+# Configuração do logging
+logging.basicConfig(
+    level=logging.INFO,  # aqui é definido o nível de logging para que se possa exibir a mensagem
+    format="%(asctime)s [%(levelname)s] %(message)s"
+)
+logger = logging.getLogger(__name__)
 
 # Lê o .env e joga os valores na memória
 load_dotenv()
@@ -12,6 +20,12 @@ load_dotenv()
 # Obtém os valores das variáveis
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+# Validação das variáveis de ambiente essenciais
+if not SUPABASE_URL:
+    raise ValueError("A variável de ambiente 'SUPABASE_URL' não está definida. Verifique o arquivo .env.")
+if not SUPABASE_KEY:
+    raise ValueError("A variável de ambiente 'SUPABASE_KEY' não está definida. Verifique o arquivo .env.")
 
 # Cria e exporta o cliente
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
