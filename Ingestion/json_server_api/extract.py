@@ -5,17 +5,18 @@ resiliência (retries) e salvar os dados brutos (Raw) em formato JSON.
 """
 
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 import requests
 import time
 
-BASE_URL = "https://bazari-server.onrender.com"
+BASE_URL = os.getenv("API_BASE_URL", "https://bazari-server.onrender.com")
 ENDPOINTS = ["products", "sellers", "category_translation"]
 HEADERS = {"Accept": "application/json"}
 
-# Pasta que vai armazenar os dados
-OUTPUT_DIR = Path("output")
+# Pasta que vai armazenar os dados (caminho relativo ao arquivo do script)
+OUTPUT_DIR = Path(__file__).parent / "output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_RETRIES = 3
@@ -33,7 +34,10 @@ def fetch_endpoint_data(base_url: str, endpoint: str) -> dict | list | None:
         try:
             response = requests.get(url, headers=HEADERS, timeout=15)
             if response.status_code == 200:
-                return response.json().get("value")
+                res_json = response.json()
+                if isinstance(res_json, dict):
+                    return res_json.get("value", res_json)
+                return res_json
             print(
                 f"Falha no endpoint '{endpoint}' (tentativa {attempt}/{MAX_RETRIES}). "
                 f"Status code: {response.status_code}"
