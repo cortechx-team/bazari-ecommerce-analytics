@@ -22,4 +22,12 @@ jobs:
           # Instala a unica dependecia que o extract.py precisa
           - run: pip install requests
           # Executa o script de extracao de fato
-          - run: python Ingestion/json_server_api/extract.py 
+          - run: python Ingestion/json_server_api/extract.py
+
+          # Salva os arquivos JSON gerados em output/ como artefatos da execução
+          - name: Salvar artefatos de saída (JSONs)
+            uses: actions/upload-artifact@v4
+            with:
+              name: api-json-output
+              path: Ingestion/json_server_api/output/*.json
+
