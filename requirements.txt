@@ -2,3 +2,4 @@ pandas
 dotenv
 supabase
 requests
+pyarrow

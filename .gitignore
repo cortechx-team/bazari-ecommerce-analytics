@@ -31,3 +31,5 @@ Thumbs.db
 # Pastas de saída de dados / extração
 **/output/
 
+# Arquivos csv das tabelas do banco de dados
+data*
