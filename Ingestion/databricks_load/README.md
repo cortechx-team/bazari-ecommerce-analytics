@@ -43,3 +43,19 @@ Abrir o notebook no workspace do databricks
  (só necessário na primeira vez),
  depois rodar o restante das células em ordem.
 
+
+
+## Validação de Integridade (Data Quality)
+
+O script `validacao_integridade.py` realiza a auditoria dos dados recém-carregados na camada Raw para garantir que a ingestão ocorreu sem falhas antes do início da modelagem.
+
+**Critérios avaliados:**
+* **Volumetria (Contagem):** Compara o número exato de registros retornados pela API com o total salvo nas tabelas do Databricks para evitar perda de dados.
+* **Unicidade:** Garante que as chaves primárias (`product_id`, `seller_id`, `product_category_name`) não sofreram duplicação durante a carga.
+* **Valores Nulos:** Verifica a ausência de nulos (*Null*) nas chaves de identificação, prevenindo erros de tipagem.
+
+**Como executar a validação:**
+1. Certifique-se de que a ingestão principal foi concluída com sucesso.
+2. Abra o arquivo `validacao_integridade.py` (ou cole seu conteúdo em uma nova célula) no ambiente do Databricks.
+3. Ajuste a variável de ambiente do banco de dados, se necessário (ex: `workspace.default` para testes de permissão ou `cortecx_dw.raw` para o oficial).
+4. Execute o código e confira o log no console. O resultado esperado é o status `OK` para todos os testes nas três tabelas.
