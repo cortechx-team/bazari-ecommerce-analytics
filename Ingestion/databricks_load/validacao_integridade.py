@@ -1,11 +1,21 @@
 import requests
 from pyspark.sql.functions import col
 
+import time
+
 # puxar dados da fonte original (API) para o teste
 def obter_dados_api(url):
-    response = requests.get(url, headers={"Accept": "application/json"})
-    if response.status_code == 200:
-        return response.json().get("value", response.json()) 
+    for attempt in range(1, 4):
+        try:
+            response = requests.get(url, headers={"Accept": "application/json"}, timeout=30)
+            if response.status_code == 200:
+                res_json = response.json()
+                if isinstance(res_json, dict):
+                    return res_json.get("value", res_json)
+                return res_json
+        except Exception as e:
+            print(f"tentativa {attempt}/3 falhou para {url}: {e}")
+            time.sleep(5)
     return []
 
 dados_fonte_products = obter_dados_api('https://bazari-server.onrender.com/products')
