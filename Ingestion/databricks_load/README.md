@@ -4,7 +4,7 @@ Carrega os dados extraídos da API bazari-server direto para o schema raw do Dat
 
 ## Destino
 
-Os dados são salvos em: catalog `cortecx_dw`, schema `raw`, nas três tabelas (`products`, `sellers`, `category_translation`). Convertemos para DataFrame e salvamos no formato Delta.
+Os dados são salvos em: catalog `cortechx_dw`, schema `raw`, nas três tabelas (`products`, `sellers`, `category_translation`). Convertemos para DataFrame e salvamos no formato Delta.
 
 ## Fonte dos dados
 
@@ -17,7 +17,7 @@ Retry com 3 tentativas, e tratamento tanto de retorno em dicionário quanto em l
 ## Como executar
 
 1. Abrir o notebook no workspace do Databricks
-2. Rodar a célula do `CREATE SCHEMA IF NOT EXISTS cortecx_dw.raw` (só necessário na primeira vez)
+2. Rodar a célula do `CREATE SCHEMA IF NOT EXISTS cortechx_dw.raw` (só necessário na primeira vez)
 3. Rodar o restante das células em ordem
 
 ## Validação de Integridade (Data Quality)
@@ -36,4 +36,4 @@ O script `validacao_integridade.py` realiza a auditoria dos dados recém-carrega
 
 ## Notas
 
-Carga ainda roda manual, sem agendamento/orquestração. Depende também da Task 1 (banco) estar carregada em `cortecx_dw.raw` para a consolidação da Task 3 ficar completa.
+Carga ainda roda manual, sem agendamento/orquestração. Depende também da Task 1 (banco) estar carregada em `cortechx_dw.raw` para a consolidação da Task 3 ficar completa.

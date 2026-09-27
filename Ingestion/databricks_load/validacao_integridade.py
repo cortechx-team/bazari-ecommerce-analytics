@@ -15,11 +15,11 @@ dados_fonte_category = obter_dados_api('https://bazari-server.onrender.com/categ
 # função que valida os critérios de aceitação do cartão
 def validar_integridade(nome_tabela, nome_pk, dados_fonte_api):
     print(f"\n{'='*50}")
-    print(f"validando tabela cortecx_dw.raw.{nome_tabela}")
+    print(f"validando tabela cortechx_dw.raw.{nome_tabela}")
     print(f"{'='*50}")
     
     #conecta à tabela que está no Databricks
-    df_banco = spark.table(f"cortecx_dw.raw.{nome_tabela}")
+    df_banco = spark.table(f"cortechx_dw.raw.{nome_tabela}")
     
     #critério 1: contagem de Linhas
     qtd_fonte = len(dados_fonte_api)
