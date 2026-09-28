@@ -14,7 +14,7 @@ renamed as (
         trim(cast(product_category_name as string)) as product_category_name,
         cast(product_name_lenght as integer) as product_name_length,
         cast(product_description_lenght as integer) as product_description_length,
-        cast(product_photos_qty as integer) as product_photos_qty,
+        coalesce(cast(product_photos_qty as integer), 0) as product_photos_qty,
 
         -- Dimensões e Peso
         cast(product_weight_g as integer) as product_weight_g,
