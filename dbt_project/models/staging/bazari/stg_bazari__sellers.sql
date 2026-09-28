@@ -12,8 +12,8 @@ renamed as (
 
         -- Atributos e Categorias
         cast(seller_zip_code_prefix as string) as ds_cep,
-        cast(seller_city as string) as ds_cidade,
-        cast(seller_state as string) as ds_estado,
+        trim(cast(seller_city as string)) as ds_cidade,
+        trim(cast(seller_state as string)) as ds_estado
 
     from source
 
