@@ -1,0 +1,30 @@
+name: 'dbt_bazari'
+version: '1.0.0'
+config-version: 2
+
+# Profile a ser utilizado no profiles.yml
+profile: 'dbt_bazari'
+
+# Configuração dos caminhos do projeto dbt
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Configuração das materializações por camada
+models:
+  dbt_bazari:
+    staging:
+      +materialized: view
+      bazari:
+        +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
