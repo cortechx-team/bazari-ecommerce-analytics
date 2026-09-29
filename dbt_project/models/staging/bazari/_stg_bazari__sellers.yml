@@ -10,17 +10,17 @@ models:
           - unique
           - not_null
 
-      - name: cep_ds
+      - name: zip_code
         description: "Primeiros 5 dígitos do CEP do vendedor."
         tests:
           - not_null
 
-      - name: cidade_ds
+      - name: city
         description: "Cidade do vendedor."
         tests:
           - not_null
 
-      - name: estado_ds
+      - name: state
         description: "Estado (UF) do vendedor."
         tests:
           - not_null

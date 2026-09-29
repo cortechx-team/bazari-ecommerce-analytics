@@ -10,10 +10,10 @@ renamed as (
         -- Chaves (PKs e FKs)
         cast(seller_id as string) as seller_id,
 
-        -- Atributos e Categorias
-        cast(seller_zip_code_prefix as string) as cep_ds,
-        trim(cast(seller_city as string)) as cidade_ds,
-        trim(cast(seller_state as string)) as estado_ds
+        -- Localização
+        lpad(cast(seller_zip_code_prefix as string), 5, '0') as zip_code,
+        trim(cast(seller_city as string)) as city,
+        trim(cast(seller_state as string)) as state
 
     from source
 
