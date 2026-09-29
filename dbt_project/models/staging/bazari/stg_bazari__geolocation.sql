@@ -1,0 +1,28 @@
+with source as (
+    select * from {{ source('bazari_raw', 'geolocation') }}
+),
+
+renamed as (
+    select
+        -- Identificadores
+        cast(geolocation_zip_code_prefix as string) as zip_code_prefix,
+
+        -- Coordenadas (convertidas para números com decimais)
+        cast(geolocation_lat as double) as latitude,
+        cast(geolocation_lng as double) as longitude,
+
+        -- Padronização de strings (trim para remover espaços e lower/upper)
+        trim(lower(geolocation_city)) as city,
+        trim(upper(geolocation_state)) as state
+
+        /*
+        NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui linhas repetidas 
+        na origem (múltiplas coordenadas para o mesmo prefixo de CEP). 
+        Como a camada Staging não deve conter regras de negócio/desduplicação, 
+        isso será tratado nas camadas seguintes.
+        */
+
+    from source
+)
+
+select * from renamed
