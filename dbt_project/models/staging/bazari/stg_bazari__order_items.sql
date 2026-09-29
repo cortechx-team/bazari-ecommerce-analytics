@@ -7,6 +7,9 @@ with source as (
 renamed as (
 
     select
+	-- Chave Primária Composta (Surrogate Key)
+	concat(order_id, '_', order_item_id) as sk_order_item,
+
         -- Chaves e identificadores (regra: sufixo _id)
         cast(order_id as string) as order_id,
         cast(order_item_id as string) as order_item_id,
