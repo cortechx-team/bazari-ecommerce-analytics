@@ -4,37 +4,23 @@ with source as (
 
 ),
 
-/*
-Todos os campos da tabela:
-    - review_id *
-    - order_id *
-    - review_score 
-    - review_comment_title *
-    - review_comment_message *
-    - review_creation_date *
-    - review_answer_timestamp
-
-    *: já preenchi abaixo, mas ainda estão sujeitos a modificação
-*/
-
 renamed as (
 
     select
         -- Chaves (PKs e FKs)
-        cast(review_id as string) as id_review,
-        cast(order_id as string) as id_pedido,
+        cast(review_id as string) as review_id,
+        cast(order_id as string) as order_id,
 
         -- Atributos e Categorias
-        trim(cast(review_comment_title as string)) as ds_titulo,
-        trim(cast(review_comment_message as string)) as ds_descricao,
-
-        -- Valores e Métricas
+        cast(review_score as integer) as review_score,
+        trim(cast(review_comment_title as string)) as review_comment_title,
+        trim(cast(review_comment_message as string)) as review_comment_message,
 
         -- Datas e Horários
-        cast(review_creation_date as date) as dt_criacao
+        cast(review_creation_date as timestamp) as review_creation_date,
+        cast(review_answer_timestamp as timestamp) as review_answer_timestamp
 
     from source
 
-)
+),
 
-select * from renamed
