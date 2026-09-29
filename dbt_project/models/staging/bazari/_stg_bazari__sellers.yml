@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_bazari__sellers
+    description: "Modelo de staging com os dados tratados dos vendedores"
+    columns:
+      - name: id_seller
+        description: "Chave primária do vendedor"
+        tests:
+          - unique
+          - not_null
+
+      - name: ds_cep
+        description: "Primeiros 5 dígitos do CEP do vendedor."
+        tests:
+          - not_null
+
+      - name: ds_cidade
+        description: "Cidade do vendedor."
+        tests:
+          - not_null
+
+      - name: ds_estado
+        description: "Estado (UF) do vendedor."
+        tests:
+          - not_null
