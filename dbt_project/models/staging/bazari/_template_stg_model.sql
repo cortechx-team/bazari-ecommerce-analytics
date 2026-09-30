@@ -1,3 +1,5 @@
+{{ config(enabled = false) }}
+
 /*
   TEMPLATE MODEL STAGING - BAZARI E-COMMERCE ANALYTICS
   ----------------------------------------------------
