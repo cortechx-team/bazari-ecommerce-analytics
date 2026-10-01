@@ -12,8 +12,8 @@ renamed as (
 
         -- Localização
         lpad(cast(seller_zip_code_prefix as string), 5, '0') as zip_code,
-        trim(cast(seller_city as string)) as city,
-        trim(cast(seller_state as string)) as state
+        initcap(trim(cast(seller_city as string))) as city,
+        upper(trim(cast(seller_state as string))) as state
 
     from source
 
