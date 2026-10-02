@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: stg_bazari__order_items
-    description: "Tabela da camada staging que contém os itens individuais de cada pedido do e-commerce Bazari."
+    description: "Uma linha por item de pedido. Tabela da camada staging que contém os itens individuais de cada pedido do e-commerce Bazari."
     columns:
       - name: sk_order_item
         description: "Chave primária composta combinando order_id e order_item_id."
