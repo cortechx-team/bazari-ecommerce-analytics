@@ -21,8 +21,8 @@ renamed as (
         trim(cast(review_comment_message as string)) as review_comment_message,
 
         -- Datas e Horários: Convertidos para timestamp para preservar a precisão de data e hora
-        cast(review_creation_date as timestamp) as review_creation_date,
-        cast(review_answer_timestamp as timestamp) as review_answer_timestamp
+        cast(review_creation_date as timestamp) as review_creation_at,
+        cast(review_answer_timestamp as timestamp) as review_answer_at
 
     from source
 
@@ -31,7 +31,7 @@ renamed as (
 -- CTE 3: 'deduplicated'
 -- Remove duplicatas funcionais: avaliações com mesmo pedido (order_id) e mesmo conteúdo (nota, título, mensagem)
 -- mas com review_id e/ou timestamps diferentes — provavelmente causadas por bug de submissão dupla na plataforma.
--- A lógica mantém a versão mais recente (maior review_answer_timestamp) e descarta as demais.
+-- A lógica mantém a versão mais recente (maior review_answer_at) e descarta as demais.
 -- IMPORTANTE: avaliações do mesmo pedido com conteúdo genuinamente diferente (nota ou comentário distinto) são PRESERVADAS,
 -- pois representam avaliações distintas feitas pelo cliente em momentos diferentes.
 deduplicated as (
@@ -47,7 +47,7 @@ deduplicated as (
                 review_score,
                 review_comment_title,
                 review_comment_message
-            order by review_answer_timestamp desc
+            order by review_answer_at desc
         ) as row_num
     from renamed
 
@@ -62,8 +62,8 @@ select
     review_score,
     review_comment_title,
     review_comment_message,
-    review_creation_date,
-    review_answer_timestamp
+    review_creation_at,
+    review_answer_at
 from deduplicated
 where row_num = 1
 

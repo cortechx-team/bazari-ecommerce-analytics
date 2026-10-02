@@ -3,9 +3,9 @@ version: 2
 models:
   - name: stg_bazari__order_reviews
     description: >
-      Model de staging das avaliações de pedidos da Bazari. Consome a fonte raw,
-      padroniza os tipos e campos textuais e remove duplicatas funcionais de uma
-      mesma avaliação, mantendo a resposta mais recente.
+      Model de staging das avaliações de pedidos da Bazari, uma avaliação única por linha. 
+      Consome a fonte raw, padroniza os tipos e campos textuais e remove duplicatas 
+      funcionais de uma mesma avaliação, mantendo a resposta mais recente.
     columns:
       - name: review_id
         description: Identificador único da avaliação após a deduplicação funcional.
@@ -32,8 +32,8 @@ models:
       - name: review_comment_message
         description: Mensagem da avaliação, convertida para texto e sem espaços nas extremidades.
 
-      - name: review_creation_date
+      - name: review_creation_at
         description: Data e hora de criação da avaliação.
 
-      - name: review_answer_timestamp
+      - name: review_answer_at
         description: Data e hora de resposta à avaliação usada para priorizar duplicatas funcionais.
