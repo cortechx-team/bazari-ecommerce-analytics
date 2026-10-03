@@ -10,7 +10,7 @@
      - Limpeza básica (ex: trim de strings).
   4. O arquivo final deve ser salvo como `stg_bazari__<nome_recurso>.sql`.
 */
-
+{{ config(enabled=false) }}
 with source as (
 
     select * from {{ source('bazari_raw', 'nome_tabela_bruta') }}
