@@ -1,5 +1,3 @@
-{{ config(schema='staging') }}
-
 with source as (
 
     select * from {{ source('bazari_raw', 'products') }}

@@ -22,6 +22,7 @@ models:
   dbt_bazari:
     staging:
       +materialized: view
+      +schema: staging
       bazari:
         +materialized: view
     intermediate:
