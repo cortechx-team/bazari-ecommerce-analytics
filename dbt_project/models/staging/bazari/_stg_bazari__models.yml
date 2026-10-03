@@ -1,6 +1,43 @@
 version: 2
 
 models:
+  - name: stg_bazari__products
+    description: >
+      Model de staging dos produtos da Bazari. Consome a fonte raw, padroniza os
+      tipos de dados e os nomes das colunas, remove espaços excedentes da categoria
+      e substitui a quantidade nula de fotos por zero.
+      Granularidade: uma linha por produto cadastrado.
+    columns:
+      - name: product_id
+        description: Identificador único do produto.
+        tests:
+          - unique
+          - not_null
+
+      - name: product_category_name
+        description: Nome da categoria do produto, convertido para texto e sem espaços nas extremidades.
+
+      - name: product_name_length
+        description: Quantidade de caracteres no nome do produto.
+
+      - name: product_description_length
+        description: Quantidade de caracteres na descrição do produto.
+
+      - name: product_photos_qty
+        description: Quantidade de fotos publicadas para o produto; valores nulos são substituídos por zero.
+
+      - name: product_weight_g
+        description: Peso do produto em gramas.
+
+      - name: product_length_cm
+        description: Comprimento do produto em centímetros.
+
+      - name: product_height_cm
+        description: Altura do produto em centímetros.
+
+      - name: product_width_cm
+        description: Largura do produto em centímetros.
+
   - name: stg_bazari__order_reviews
     description: >
       Model de staging das avaliações de pedidos da Bazari, uma avaliação única por linha. 
