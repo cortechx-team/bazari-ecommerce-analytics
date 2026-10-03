@@ -38,6 +38,29 @@ models:
 
       - name: shipping_limit_at
         description: "Data e hora limite estabelecida para o envio do item."
+
+  - name: stg_bazari__sellers
+    description: "Modelo de staging com os dados tratados dos vendedores, uma linha por vendedor cadastrado."
+    columns:
+      - name: seller_id
+        description: "Chave primária do vendedor"
+        tests:
+          - unique
+          - not_null
+
+      - name: zip_code
+        description: "Primeiros 5 dígitos do CEP do vendedor."
+        tests:
+          - not_null
+
+      - name: city
+        description: "Cidade do vendedor."
+        tests:
+          - not_null
+
+      - name: state
+        description: "Estado (UF) do vendedor."
+
   - name: stg_bazari__order_payments
     description: "Tabela com informações dos pagamentos efetuados nos pedidos."
     columns:
