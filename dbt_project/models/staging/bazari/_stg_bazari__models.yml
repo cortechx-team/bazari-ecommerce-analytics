@@ -4,6 +4,7 @@ models:
   - name: stg_bazari__geolocation
     description: >
       Tabela da camada staging contendo informações de geolocalização dos CEPs do Brasil.
+      Granularidade: uma linha por registro de coordenada de CEP.
       NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui múltiplas coordenadas (linhas repetidas) na origem.
       A desduplicação será tratada nas camadas seguintes, mantendo esta staging fiel à granularidade original.
     columns:

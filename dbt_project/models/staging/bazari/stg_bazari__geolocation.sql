@@ -5,7 +5,7 @@ with source as (
 renamed as (
     select
         -- Identificadores
-        cast(geolocation_zip_code_prefix as string) as zip_code_prefix,
+        lpad(cast(geolocation_zip_code_prefix as string), 5, '0') as zip_code,
 
         -- Coordenadas (convertidas para números com decimais)
         cast(geolocation_lat as double) as latitude,
@@ -16,7 +16,7 @@ renamed as (
         trim(upper(geolocation_state)) as state
 
         /*
-        NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui linhas repetidas 
+        NOTA SOBRE A CHAVE: A coluna zip_code possui linhas repetidas 
         na origem (múltiplas coordenadas para o mesmo prefixo de CEP). 
         Como a camada Staging não deve conter regras de negócio/desduplicação, 
         isso será tratado nas camadas seguintes.
