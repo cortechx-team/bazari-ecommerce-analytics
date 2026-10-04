@@ -8,7 +8,7 @@ models:
       NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui múltiplas coordenadas (linhas repetidas) na origem.
       A desduplicação será tratada nas camadas seguintes, mantendo esta staging fiel à granularidade original.
     columns:
-      - name: zip_code_prefix
+      - name: zip_code
         description: "Primeiros 5 dígitos do CEP (Chave de origem, possui duplicidade)."
         tests:
           - not_null
