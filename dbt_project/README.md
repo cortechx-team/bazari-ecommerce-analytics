@@ -25,17 +25,17 @@ Para manter a consistência em todo o projeto, todos os membros do squad devem s
   - Fatos: `fct_` (ex: `fct_vendas.sql`, `fct_pedidos.sql`).
   - Dimensões: `dim_` (ex: `dim_clientes.sql`, `dim_produtos.sql`).
 
-### 2. Nomes de Colunas e Prefixos de Tipos
-Todas as colunas renomeadas devem utilizar **snake_case** e seguir os prefixos padronizados:
+### 2. Nomes de colunas e sufixos
+Todas as colunas renomeadas devem utilizar **snake_case** e seguir os sufixos padronizados, exceto em caso de flag em que o padrão é prefixo:
 
-| Prefixo | Tipo / Significado | Exemplo |
+| Sufixo/Prefixo | Tipo / Significado | Exemplo |
 |---|---|---|
-| `id_` | Chave primária ou chave estrangeira | `id_pedido`, `id_cliente`, `id_produto` |
-| `dt_` | Data, horário ou timestamp | `dt_compra`, `dt_entrega_estimada` |
-| `vl_` | Valor monetário ou numérico decimal | `vl_preco`, `vl_frete`, `vl_total` |
-| `qt_` | Quantidade inteira ou contagem | `qt_itens`, `qt_fotos` |
-| `ds_` | Descrição, nome ou texto livre | `ds_categoria`, `ds_cidade` |
-| `st_` | Status ou flag categórica | `st_pedido`, `st_pagamento` |
+| `_id` | Chave primária ou chave estrangeira | `pedido_id`, `cliente_id`, `produto_id` |
+| `_dt` | Data, horário ou timestamp | `compra_dt`, `entrega_estimada_dt` |
+| `_vl` | Valor monetário ou numérico decimal | `preco_vl`, `frete_vl`, `total_vl` |
+| `_qt` | Quantidade inteira ou contagem | `itens_qt`, `fotos_qt` |
+| `_ds` | Descrição, nome ou texto livre | `categoria_ds`, `cidade_ds` |
+| `_st` | Status ou flag categórica | `pedido_st`, `pagamento_st` |
 | `is_` / `has_` | Booleano (1/0 ou true/false) | `is_entregue`, `has_avaliacao` |
 
 ---
