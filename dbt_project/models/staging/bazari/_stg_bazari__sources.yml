@@ -146,28 +146,4 @@ sources:
           - name: product_category_name_english
             description: "Tradução do nome da categoria para inglês."
 
-      - name: closed_deals
-        description: "Tabela de negócios/contratos fechados com vendedores (Funil de Vendas/SDR)."
-        columns:
-          - name: mql_id
-            description: "Chave estrangeira referente ao Marketing Qualified Lead."
-          - name: seller_id
-            description: "Chave estrangeira para o vendedor cadastrado."
-          - name: sdr_id
-            description: "Identificador do representante de desenvolvimento de vendas."
-          - name: sr_id
-            description: "Identificador do representante de vendas executivo."
-          - name: won_date
-            description: "Data em que o negócio foi marcado como ganho/fechado."
 
-      - name: marketing_qualified_leads
-        description: "Tabela de leads qualificados de marketing (MQL)."
-        columns:
-          - name: mql_id
-            description: "Identificador único do lead qualificado."
-          - name: first_contact_date
-            description: "Data do primeiro contato efetuado com o lead."
-          - name: landing_page_id
-            description: "Identificador da landing page em que o lead se cadastrou."
-          - name: origin
-            description: "Canal/origem do lead (ex: organic_search, paid_search, social)."

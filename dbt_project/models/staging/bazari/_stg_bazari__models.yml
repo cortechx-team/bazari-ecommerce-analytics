@@ -1,105 +1,60 @@
 version: 2
 
 models:
-  - name: stg_bazari__geolocation
+  - name: stg_bazari__orders
     description: >
-      Tabela da camada staging contendo informações de geolocalização dos CEPs do Brasil.
-      Granularidade: uma linha por registro de coordenada de CEP.
-      NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui múltiplas coordenadas (linhas repetidas) na origem.
-      A desduplicação será tratada nas camadas seguintes, mantendo esta staging fiel à granularidade original.
+      Uma linha por pedido. Model de staging dos pedidos realizados no e-commerce Bazari,
+      com tipos de dados padronizados, strings tratadas e colunas renomeadas seguindo as diretrizes do projeto.
     columns:
-      - name: zip_code
-        description: "Primeiros 5 dígitos do CEP (Chave de origem, possui duplicidade)."
-        tests:
-          - not_null
-      - name: latitude
-        description: "Latitude das coordenadas."
-        tests:
-          - not_null
-      - name: longitude
-        description: "Longitude das coordenadas."
-        tests:
-          - not_null
-      - name: city
-        description: "Cidade referente às coordenadas (padronizada em minúsculas)."
-      - name: state
-        description: "Estado (UF) referente às coordenadas (padronizado em maiúsculas)."
-  - name: stg_bazari__products
-    description: >
-      Model de staging dos produtos da Bazari. Consome a fonte raw, padroniza os
-      tipos de dados e os nomes das colunas, remove espaços excedentes da categoria
-      e substitui a quantidade nula de fotos por zero.
-      Granularidade: uma linha por produto cadastrado.
-    columns:
-      - name: product_id
-        description: Identificador único do produto.
-        tests:
-          - unique
-          - not_null
-
-      - name: product_category_name
-        description: Nome da categoria do produto, convertido para texto e sem espaços nas extremidades.
-
-      - name: product_name_length
-        description: Quantidade de caracteres no nome do produto.
-
-      - name: product_description_length
-        description: Quantidade de caracteres na descrição do produto.
-
-      - name: product_photos_qty
-        description: Quantidade de fotos publicadas para o produto; valores nulos são substituídos por zero.
-
-      - name: product_weight_g
-        description: Peso do produto em gramas.
-
-      - name: product_length_cm
-        description: Comprimento do produto em centímetros.
-
-      - name: product_height_cm
-        description: Altura do produto em centímetros.
-
-      - name: product_width_cm
-        description: Largura do produto em centímetros.
-
-  - name: stg_bazari__order_reviews
-    description: >
-      Model de staging das avaliações de pedidos da Bazari, uma avaliação única por linha. 
-      Consome a fonte raw, padroniza os tipos e campos textuais e remove duplicatas 
-      funcionais de uma mesma avaliação, mantendo a resposta mais recente.
-    columns:
-      - name: review_id
-        description: Identificador único da avaliação após a deduplicação funcional.
-        tests:
-          - not_null
-          - unique
-
       - name: order_id
-        description: Identificador do pedido associado à avaliação.
+        description: "Identificador único do pedido (Chave Primária)."
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: "Identificador do cliente associado ao pedido (Chave Estrangeira)."
         tests:
           - not_null
 
-      - name: review_score
-        description: Nota atribuída pelo cliente à avaliação, em uma escala de 1 a 5.
+      - name: order_status
+        description: "Status atual do pedido no fluxo de compra e entrega."
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [1, 2, 3, 4, 5]
+                values:
+                  - delivered
+                  - shipped
+                  - canceled
+                  - invoiced
+                  - processing
+                  - created
+                  - approved
+                  - unavailable
 
-      - name: review_comment_title
-        description: Título da avaliação, convertido para texto e sem espaços nas extremidades.
+      - name: purchased_at
+        description: "Data e hora em que o pedido foi realizado pelo cliente."
+        tests:
+          - not_null
 
-      - name: review_comment_message
-        description: Mensagem da avaliação, convertida para texto e sem espaços nas extremidades.
+      - name: approved_at
+        description: "Data e hora em que o pagamento do pedido foi aprovado."
 
-      - name: review_creation_at
-        description: Data e hora de criação da avaliação.
+      - name: delivered_carrier_at
+        description: "Data e hora em que o pedido foi postado/entregue à transportadora parceira."
 
-      - name: review_answer_at
-        description: Data e hora de resposta à avaliação usada para priorizar duplicatas funcionais.
+      - name: delivered_at
+        description: "Data e hora em que o pedido foi efetivamente entregue ao cliente."
+
+      - name: estimated_delivery_date
+        description: "Data estimada informada ao cliente para a conclusão da entrega."
+        tests:
+          - not_null
 
   - name: stg_bazari__order_items
-    description: "Uma linha por item de pedido. Tabela da camada staging que contém os itens individuais de cada pedido do e-commerce Bazari."
+    description: >
+      Uma linha por item de pedido. Tabela da camada staging que contém os itens individuais de cada pedido do e-commerce Bazari.
     columns:
       - name: sk_order_item
         description: "Chave primária composta combinando order_id e order_item_id."
@@ -136,11 +91,152 @@ models:
       - name: shipping_limit_at
         description: "Data e hora limite estabelecida para o envio do item."
 
+  - name: stg_bazari__order_payments
+    description: >
+      Tabela com informações dos pagamentos efetuados nos pedidos.
+    columns:
+      - name: order_id
+        description: "Chave estrangeira para a tabela de pedidos."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('bazari_raw', 'orders')
+                field: order_id
+
+      - name: payment_sequential_number
+        description: "Sequencial do pagamento quando há mais de uma forma utilizada."
+        tests:
+          - not_null
+
+      - name: payment_type
+        description: "Tipo de pagamento (ex: credit_card, boleto, voucher)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+
+      - name: payment_installments_qty
+        description: "Número de parcelas do pagamento."
+        tests:
+          - not_null
+
+      - name: payment_value
+        description: "Valor pago na transação."
+        tests:
+          - not_null
+
+  - name: stg_bazari__order_reviews
+    description: >
+      Model de staging das avaliações de pedidos da Bazari, uma avaliação única por linha. 
+      Consome a fonte raw, padroniza os tipos e campos textuais e remove duplicatas 
+      funcionais de uma mesma avaliação, mantendo a resposta mais recente.
+    columns:
+      - name: review_id
+        description: "Identificador único da avaliação após a deduplicação funcional."
+        tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: "Identificador do pedido associado à avaliação."
+        tests:
+          - not_null
+
+      - name: review_score
+        description: "Nota atribuída pelo cliente à avaliação, em uma escala de 1 a 5."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: review_comment_title
+        description: "Título da avaliação, convertido para texto e sem espaços nas extremidades."
+
+      - name: review_comment_message
+        description: "Mensagem da avaliação, convertida para texto e sem espaços nas extremidades."
+
+      - name: review_creation_at
+        description: "Data e hora de criação da avaliação."
+
+      - name: review_answer_at
+        description: "Data e hora de resposta à avaliação usada para priorizar duplicatas funcionais."
+
+  - name: stg_bazari__customers
+    description: >
+      Uma linha por cliente. Tabela da camada staging que contém os clientes do e-commerce Bazari com as colunas padronizadas.
+    columns:
+      - name: customer_id
+        description: "Identificador do cliente por pedido."
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_unique_id
+        description: "Identificador único consolidado do cliente."
+        tests:
+          - not_null
+
+      - name: zip_code
+        description: "Primeiros 5 dígitos do CEP do cliente."
+        tests:
+          - not_null
+
+      - name: city
+        description: "Cidade de residência do cliente em letras maiúsculas."
+        tests:
+          - not_null
+
+      - name: state
+        description: "Estado (UF) do cliente em letras maiúsculas."
+        tests:
+          - not_null
+
+  - name: stg_bazari__products
+    description: >
+      Model de staging dos produtos da Bazari. Consome a fonte raw, padroniza os
+      tipos de dados e os nomes das colunas, remove espaços excedentes da categoria
+      e substitui a quantidade nula de fotos por zero.
+      Granularidade: uma linha por produto cadastrado.
+    columns:
+      - name: product_id
+        description: "Identificador único do produto."
+        tests:
+          - unique
+          - not_null
+
+      - name: product_category_name
+        description: "Nome da categoria do produto, convertido para texto e sem espaços nas extremidades."
+
+      - name: product_name_length
+        description: "Quantidade de caracteres no nome do produto."
+
+      - name: product_description_length
+        description: "Quantidade de caracteres na descrição do produto."
+
+      - name: product_photos_qty
+        description: "Quantidade de fotos publicadas para o produto; valores nulos são substituídos por zero."
+
+      - name: product_weight_g
+        description: "Peso do produto em gramas."
+
+      - name: product_length_cm
+        description: "Comprimento do produto em centímetros."
+
+      - name: product_height_cm
+        description: "Altura do produto em centímetros."
+
+      - name: product_width_cm
+        description: "Largura do produto em centímetros."
+
   - name: stg_bazari__sellers
-    description: "Modelo de staging com os dados tratados dos vendedores, uma linha por vendedor cadastrado."
+    description: >
+      Modelo de staging com os dados tratados dos vendedores, uma linha por vendedor cadastrado.
     columns:
       - name: seller_id
-        description: "Chave primária do vendedor"
+        description: "Chave primária do vendedor."
         tests:
           - unique
           - not_null
@@ -158,60 +254,34 @@ models:
       - name: state
         description: "Estado (UF) do vendedor."
 
-- name: stg_bazari__order_payments
-    description: "Tabela com informações dos pagamentos efetuados nos pedidos."
+  - name: stg_bazari__geolocation
+    description: >
+      Tabela da camada staging contendo informações de geolocalização dos CEPs do Brasil.
+      Granularidade: uma linha por registro de coordenada de CEP.
+      NOTA SOBRE A CHAVE: A coluna zip_code possui múltiplas coordenadas (linhas repetidas) na origem.
+      A desduplicação será tratada nas camadas seguintes, mantendo esta staging fiel à granularidade original.
     columns:
-      - name: order_id
-        description: "Chave estrangeira para a tabela de pedidos."
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: source('bazari_raw', 'orders')
-                field: order_id
-      - name: payment_sequential_number
-        description: "Sequencial do pagamento quando há mais de uma forma utilizada."
-        tests:
-          - not_null
-      - name: payment_type
-        description: "Tipo de pagamento (ex: credit_card, boleto, voucher)."
-        tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
-      - name: payment_installments_qty
-        description: "Número de parcelas do pagamento."
-        tests:
-          - not_null
-      - name: payment_value
-        description: "Valor pago na transação."
-        tests:
-          - not_null
-  - name: stg_bazari__customers
-    description: "Uma linha por cliente. Tabela da camada staging que contém os clientes do e-commerce Bazari com as colunas padronizadas."
-    columns:
-      - name: customer_id
-        description: "Identificador do cliente por pedido."
-        tests:
-          - unique
-          - not_null
-      - name: customer_unique_id
-        description: "Identificador único consolidado do cliente."
-        tests:
-          - not_null
       - name: zip_code
-        description: "Primeiros 5 dígitos do CEP do cliente."
+        description: "Primeiros 5 dígitos do CEP (Chave de origem, possui duplicidade)."
         tests:
           - not_null
+
+      - name: latitude
+        description: "Latitude das coordenadas."
+        tests:
+          - not_null
+
+      - name: longitude
+        description: "Longitude das coordenadas."
+        tests:
+          - not_null
+
       - name: city
-        description: "Cidade de residência do cliente em letras maiúsculas."
-        tests:
-          - not_null
+        description: "Cidade referente às coordenadas (padronizada em minúsculas)."
+
       - name: state
-        description: "Estado (UF) do cliente em letras maiúsculas."
-        tests:
-          - not_null
+        description: "Estado (UF) referente às coordenadas (padronizado em maiúsculas)."
+
 unit_tests:
   - name: test_lpad_zip_code_padding
     description: "Garante que um prefixo numérico de 4 dígitos receba um zero à esquerda."
@@ -223,4 +293,3 @@ unit_tests:
     expect:
       rows:
         - {zip_code: '01234'}
-
