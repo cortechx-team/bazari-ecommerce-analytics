@@ -1,6 +1,29 @@
 version: 2
 
 models:
+  - name: stg_bazari__geolocation
+    description: >
+      Tabela da camada staging contendo informações de geolocalização dos CEPs do Brasil.
+      Granularidade: uma linha por registro de coordenada de CEP.
+      NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui múltiplas coordenadas (linhas repetidas) na origem.
+      A desduplicação será tratada nas camadas seguintes, mantendo esta staging fiel à granularidade original.
+    columns:
+      - name: zip_code
+        description: "Primeiros 5 dígitos do CEP (Chave de origem, possui duplicidade)."
+        tests:
+          - not_null
+      - name: latitude
+        description: "Latitude das coordenadas."
+        tests:
+          - not_null
+      - name: longitude
+        description: "Longitude das coordenadas."
+        tests:
+          - not_null
+      - name: city
+        description: "Cidade referente às coordenadas (padronizada em minúsculas)."
+      - name: state
+        description: "Estado (UF) referente às coordenadas (padronizado em maiúsculas)."
   - name: stg_bazari__products
     description: >
       Model de staging dos produtos da Bazari. Consome a fonte raw, padroniza os
@@ -135,7 +158,7 @@ models:
       - name: state
         description: "Estado (UF) do vendedor."
 
-  - name: stg_bazari__order_payments
+- name: stg_bazari__order_payments
     description: "Tabela com informações dos pagamentos efetuados nos pedidos."
     columns:
       - name: order_id
@@ -165,7 +188,6 @@ models:
         description: "Valor pago na transação."
         tests:
           - not_null
-
   - name: stg_bazari__customers
     description: "Uma linha por cliente. Tabela da camada staging que contém os clientes do e-commerce Bazari com as colunas padronizadas."
     columns:
@@ -174,27 +196,22 @@ models:
         tests:
           - unique
           - not_null
-
       - name: customer_unique_id
         description: "Identificador único consolidado do cliente."
         tests:
           - not_null
-
       - name: zip_code
         description: "Primeiros 5 dígitos do CEP do cliente."
         tests:
           - not_null
-
       - name: city
         description: "Cidade de residência do cliente em letras maiúsculas."
         tests:
           - not_null
-
       - name: state
         description: "Estado (UF) do cliente em letras maiúsculas."
         tests:
           - not_null
-          
 unit_tests:
   - name: test_lpad_zip_code_padding
     description: "Garante que um prefixo numérico de 4 dígitos receba um zero à esquerda."
@@ -206,3 +223,4 @@ unit_tests:
     expect:
       rows:
         - {zip_code: '01234'}
+
