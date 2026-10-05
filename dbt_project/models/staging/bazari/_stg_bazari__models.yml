@@ -158,7 +158,7 @@ models:
       - name: state
         description: "Estado (UF) do vendedor."
 
-  - name: stg_bazari__order_payments
+- name: stg_bazari__order_payments
     description: "Tabela com informações dos pagamentos efetuados nos pedidos."
     columns:
       - name: order_id
@@ -188,3 +188,39 @@ models:
         description: "Valor pago na transação."
         tests:
           - not_null
+  - name: stg_bazari__customers
+    description: "Uma linha por cliente. Tabela da camada staging que contém os clientes do e-commerce Bazari com as colunas padronizadas."
+    columns:
+      - name: customer_id
+        description: "Identificador do cliente por pedido."
+        tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Identificador único consolidado do cliente."
+        tests:
+          - not_null
+      - name: zip_code
+        description: "Primeiros 5 dígitos do CEP do cliente."
+        tests:
+          - not_null
+      - name: city
+        description: "Cidade de residência do cliente em letras maiúsculas."
+        tests:
+          - not_null
+      - name: state
+        description: "Estado (UF) do cliente em letras maiúsculas."
+        tests:
+          - not_null
+unit_tests:
+  - name: test_lpad_zip_code_padding
+    description: "Garante que um prefixo numérico de 4 dígitos receba um zero à esquerda."
+    model: stg_bazari__customers
+    given:
+      - input: source('bazari_raw', 'customers')
+        rows:
+          - {customer_zip_code_prefix: '1234'}
+    expect:
+      rows:
+        - {zip_code: '01234'}
+

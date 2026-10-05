@@ -23,6 +23,8 @@ dbt_project/logs/
 *.pem
 *.key
 credentials.json
+dbt_project/profiles.yml
+dbt_project/.user.yml
 
 # Exclusões de SO
 .DS_Store
