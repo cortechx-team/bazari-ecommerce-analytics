@@ -33,3 +33,6 @@ Thumbs.db
 
 # Arquivos csv das tabelas do banco de dados
 data*
+
+dbt_project/.user.yml
+dbt_project/profiles.yml

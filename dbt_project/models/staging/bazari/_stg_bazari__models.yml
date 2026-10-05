@@ -1,6 +1,29 @@
 version: 2
 
 models:
+  - name: stg_bazari__geolocation
+    description: >
+      Tabela da camada staging contendo informações de geolocalização dos CEPs do Brasil.
+      Granularidade: uma linha por registro de coordenada de CEP.
+      NOTA SOBRE A CHAVE: A coluna zip_code_prefix possui múltiplas coordenadas (linhas repetidas) na origem.
+      A desduplicação será tratada nas camadas seguintes, mantendo esta staging fiel à granularidade original.
+    columns:
+      - name: zip_code
+        description: "Primeiros 5 dígitos do CEP (Chave de origem, possui duplicidade)."
+        tests:
+          - not_null
+      - name: latitude
+        description: "Latitude das coordenadas."
+        tests:
+          - not_null
+      - name: longitude
+        description: "Longitude das coordenadas."
+        tests:
+          - not_null
+      - name: city
+        description: "Cidade referente às coordenadas (padronizada em minúsculas)."
+      - name: state
+        description: "Estado (UF) referente às coordenadas (padronizado em maiúsculas)."
   - name: stg_bazari__products
     description: >
       Model de staging dos produtos da Bazari. Consome a fonte raw, padroniza os
