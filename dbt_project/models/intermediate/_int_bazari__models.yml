@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: int_bazari__sellers_distance
+    # TODO (colega): complementar a descrição com o cálculo da distância
+    # (fórmula de Haversine) e o comportamento de distance_km_amount
+    description: >
+      Uma linha por pedido.
+
+      Coordenadas: a stg_bazari__geolocation possui múltiplas coordenadas por
+      zip_code (~60 em média). Antes da agregação, são removidos os pontos fora
+      do território brasileiro (lat -33.75 a 5.27, lng -73.99 a -29.00, ilhas
+      oceânicas incluídas): são erros de geocodificação causados por cidades
+      homônimas (ex.: Santa Maria/RJ georreferenciada na Argentina e na Itália).
+      As coordenadas restantes são agregadas pela média por zip_code.
+
+      Coordenadas ausentes: CEPs sem correspondência na geolocalização mantêm a
+      linha e recebem coordenadas nulas. Cerca de 6,9% dos clientes (6.908) não
+      possuem coordenadas, por ausência na origem (já na camada raw) ou por terem
+      apenas pontos fora do território brasileiro. Concentração nas regiões
+      Norte, Centro-Oeste e Sul.
+    columns:
+      - name: order_id
+        description: "Identificador do pedido. Define a granularidade do model."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
+
+      - name: customer_id
+        description: "Identificador do cliente do pedido."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__customers')
+                field: customer_id
+
+      - name: customer_zip_code
+        description: "Prefixo do CEP do cliente (5 dígitos)."
+
+      - name: customer_latitude
+        description: "Latitude média do CEP do cliente. Nula quando o CEP não possui coordenadas."
+
+      - name: customer_longitude
+        description: "Longitude média do CEP do cliente. Nula quando o CEP não possui coordenadas."
+
+      # TODO (colega): seller_id (com relationships para stg_bazari__sellers),
+      # seller_zip_code, seller_latitude, seller_longitude, distance_km_amount
