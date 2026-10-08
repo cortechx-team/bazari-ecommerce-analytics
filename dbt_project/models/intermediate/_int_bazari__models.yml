@@ -2,10 +2,10 @@ version: 2
 
 models:
   - name: int_bazari__sellers_distance
-    # TODO (colega): complementar a descrição com o cálculo da distância
-    # (fórmula de Haversine) e o comportamento de distance_km_amount
     description: >
-      Uma linha por pedido.
+      Uma linha por pedido. O cálculo da distância (distance_km_amount) é feito em quilômetros
+      usando a fórmula de Haversine baseada nas coordenadas médias de cliente e vendedor. 
+      CEPs sem correspondência na geolocalização recebem distância nula (null), preservando a linha.
 
       Coordenadas: a stg_bazari__geolocation possui múltiplas coordenadas por
       zip_code (~60 em média). Antes da agregação, são removidos os pontos fora
@@ -48,5 +48,59 @@ models:
       - name: customer_longitude
         description: "Longitude média do CEP do cliente. Nula quando o CEP não possui coordenadas."
 
-      # TODO (colega): seller_id (com relationships para stg_bazari__sellers),
-      # seller_zip_code, seller_latitude, seller_longitude, distance_km_amount
+      - name: seller_id
+        description: "Identificador do vendedor (primeiro item do pedido). Known issue: Cerca de 775 pedidos não possuem itens na origem, logo o seller_id fica nulo."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__sellers')
+                field: seller_id
+
+      - name: seller_zip_code
+        description: "Prefixo do CEP do vendedor (5 dígitos)."
+
+      - name: seller_latitude
+        description: "Latitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
+
+      - name: seller_longitude
+        description: "Longitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
+
+      - name: distance_km_amount
+        description: "Distância aproximada em quilômetros entre o vendedor e o cliente calculada via fórmula de Haversine. Nula se as coordenadas do vendedor ou cliente estiverem ausentes."
+
+  - name: int_bazari__orders
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__customers')
+                field: customer_id
+
+  - name: int_bazari__orders_reviews
+    columns:
+      - name: review_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__order_reviews')
+                field: review_id
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
