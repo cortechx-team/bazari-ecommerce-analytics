@@ -18,7 +18,7 @@ payments_agg AS (
     SELECT
         order_id,
         total_payment AS payment_value,
-        max_installments AS payment_installments_qty,
+        max_installments AS payment_installments,
         payment_type
     FROM (
         SELECT
@@ -47,7 +47,7 @@ SELECT
     i.price_amount,
     i.freight_amount,
     p.payment_value,
-    p.payment_installments_qty,
+    p.payment_installments,
     p.payment_type
 FROM orders AS o
 LEFT JOIN items_agg AS i ON o.order_id = i.order_id

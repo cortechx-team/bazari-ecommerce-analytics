@@ -2,13 +2,17 @@ version: 2
 
 models:
   - name: int_bazari__orders
-    description: "Uma linha por pedido, base das fatos de vendas e de entregas, agregação de itens e pagamentos antes do join"
+    description: "Uma linha por pedido (order_id), base das fatos de vendas e de entregas, agregação de itens e pagamentos antes do join"
     columns:
       - name: order_id
         description: "Id do pedido."
         tests:
           - not_null
           - unique
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
       - name: customer_id
         description: "Id do cliente."
         tests:
