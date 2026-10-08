@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: int_bazari__orders
+    description: "Uma linha por pedido, base das fatos de vendas e de entregas, agregação de itens e pagamentos antes do join"
+    columns:
+      - name: order_id
+        description: "Id do pedido."
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Id do cliente."
+        tests:
+          - not_null
+      - name: order_status  
+        description: "Status do pedido"
+      - name: purchased_at
+        description: "Data e hora em que o pedido foi feito"
+      - name: approved_at
+        description: "Aprovação do pedido"
+      - name: delivered_at
+        description: "data em que o pedido foi entregue ao cliente "
+      - name: estimated_delivery_date
+        description: "Data estimada do recebimento da entrega"
+      - name: items_count
+        description: "Quantidade de items"
+      - name: price_amount
+        description: "Soma dos preços do pedido"
+      - name: freight_amount
+        description: "Soma dos fretes do pedido"
+      - name: payment_value
+        description: "Valor do pagamento"
+      - name: payment_installments
+        description: "Quantidade de parcelas"
+      - name: payment_type
+        description: "Tipo de pagamento"
