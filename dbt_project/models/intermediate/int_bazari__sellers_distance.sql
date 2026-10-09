@@ -41,7 +41,9 @@ order_items_sellers as (
     -- Agregando para pegar apenas um vendedor por pedido (o primeiro)
     select
         order_id,
-        min(seller_id) as seller_id
+    -- A função min_by devolve o seller_id onde order_item é mínimo
+    -- Como o order_item tem o tipo string a função cast transforma ele em inteiro
+        min_by(seller_id, cast(order_item_id as int)) as seller_id
     from {{ ref('stg_bazari__order_items') }}
     group by order_id
 ),
@@ -84,4 +86,4 @@ left join geo_avg geo_seller
     on s.zip_code = geo_seller.zip_code
 left join geo_avg geo_customer
     on c.zip_code = geo_customer.zip_code
-
+
