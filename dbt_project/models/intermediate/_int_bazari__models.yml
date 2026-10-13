@@ -34,8 +34,8 @@ models:
       - name: freight_amount
         description: "Soma dos fretes do pedido"
       - name: payment_value
-        description: "Valor do pagamento"
+        description: "Valor total pago pelo pedido (soma de todos os pagamentos do pedido, incluindo parcelamentos e múltiplos meios de pagamento)"
       - name: payment_installments
-        description: "Quantidade de parcelas"
+        description: "Número máximo de parcelas utilizado entre todos os pagamentos do pedido"
       - name: payment_type
-        description: "Tipo de pagamento"
+        description: "Meio de pagamento principal do pedido, definido como o de maior valor individual (ex: credit_card, boleto, voucher, debit_card)"
