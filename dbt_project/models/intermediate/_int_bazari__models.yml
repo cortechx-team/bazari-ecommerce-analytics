@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: int_bazari__order_reviews
+  - name: int_bazari__orders_reviews
     description: >
       União de pedidos e avaliações, uma linha por pedido (order_id).
       Pedidos com múltiplas avaliações foram deduplicados mantendo apenas a review mais recente.
