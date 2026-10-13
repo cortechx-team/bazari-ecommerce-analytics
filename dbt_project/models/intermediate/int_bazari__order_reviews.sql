@@ -35,6 +35,6 @@ select
         when r.review_id is not null then true
         else false
     end as has_review
-    from orders o
-    left join reviews_deduped r on r.order_id = o.order_id
+from orders o
+left join reviews_deduped r on r.order_id = o.order_id
     
