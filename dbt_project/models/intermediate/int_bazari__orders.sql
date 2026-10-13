@@ -1,3 +1,7 @@
+-- Aqui criamos uma VIEW
+
+-- Seleção da tabela da etapa anterior staging
+-- Divisão em tres
 WITH
 orders AS (
     SELECT *
