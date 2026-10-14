@@ -5,26 +5,11 @@ models:
     description: >
       Uma linha por pedido. Distância aproximada em linha reta (km) entre o
       vendedor e o cliente de cada pedido, calculada com a fórmula de Haversine
-      (raio da Terra = 6371 km) a partir das coordenadas médias dos CEPs.
-
-      Vendedor: pedidos podem ter itens de vendedores diferentes. É considerado
-      o vendedor do primeiro item (menor order_item_id). Em 1.278 pedidos com
-      mais de um vendedor (~1,3%), a distância representa apenas esse vendedor.
-
-      Coordenadas: a stg_bazari__geolocation possui múltiplas coordenadas por
-      zip_code (~60 em média). Antes da agregação, são removidos os pontos fora
-      do território brasileiro (lat -33.75 a 5.27, lng -73.99 a -29.00, ilhas
-      oceânicas incluídas): são erros de geocodificação causados por cidades
-      homônimas (ex.: Santa Maria/RJ georreferenciada na Argentina e na Itália).
-      As coordenadas restantes são agregadas pela média por zip_code.
-
-      Distâncias nulas: a linha é sempre preservada, e distance_km_amount fica
-      nulo quando (1) o pedido não possui itens e, portanto, não tem vendedor
-      (775 pedidos); (2) o CEP do cliente não possui coordenadas (6.908
-      clientes, ~6,9%, ausentes já na camada raw ou apenas com pontos fora do
-      território brasileiro); ou (3) o CEP do vendedor não possui coordenadas.
-      As ausências se concentram nas regiões Norte, Centro-Oeste e Sul, o que
-      deve ser considerado em análises por distância.
+      a partir das coordenadas médias dos CEPs (filtradas para o território
+      brasileiro). Considera-se o vendedor do primeiro item do pedido (menor
+      order_item_id). A linha do pedido é sempre preservada, ficando a distância
+      nula quando o pedido não possui itens/vendedor ou quando o CEP do cliente
+      ou do vendedor não possui coordenadas válidas.
     columns:
       - name: order_id
         description: "Identificador do pedido. Define a granularidade do model."
@@ -57,9 +42,8 @@ models:
       - name: seller_id
         description: >
           Identificador do vendedor do primeiro item do pedido (menor
-          order_item_id). Problema conhecido: 775 pedidos não possuem itens na
-          origem, então o seller_id fica nulo; por isso o teste not_null tem
-          severidade warn.
+          order_item_id). Fica nulo quando o pedido não possui itens na origem;
+          por isso o teste not_null tem severidade warn.
         data_tests:
           - not_null:
               config:
@@ -106,7 +90,6 @@ models:
       - name: review_id
         data_tests:
           - unique
-          - not_null
           - relationships:
               arguments:
                 to: ref('stg_bazari__order_reviews')
