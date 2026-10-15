@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: int_bazari__orders_reviews
+    description: >
+      União de pedidos e avaliações, uma linha por pedido (order_id).
+      Pedidos com múltiplas avaliações foram deduplicados mantendo apenas a review mais recente.
+    columns:
+      
+      - name: order_id
+        description: "Identificador único do pedido (Chave Primária)."
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
+
+      - name: customer_id
+        description: "Identificador do cliente associado ao pedido (Chave Estrangeira)."
+        tests:
+          - not_null
+
+      - name: order_status
+        description: "Status atual do pedido no fluxo de compra e entrega."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - delivered
+                  - shipped
+                  - canceled
+                  - invoiced
+                  - processing
+                  - created
+                  - approved
+                  - unavailable
+
+      - name: purchased_at
+        description: "Data e hora em que o pedido foi realizado pelo cliente."
+        tests:
+          - not_null
+
+      - name: has_review
+        description: "Booleano que representa existência de review para o determinado pedido."
+        tests:
+          - not_null
+      
+      - name: review_id
+        description: "Identificador único da avaliação (Chave Estrangeira). Pode ser nulo se o pedido não possuir avaliação."
+
+      - name: review_score
+        description: "Nota atribuída pelo cliente à avaliação, em uma escala de 1 a 5."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: review_comment_title
+        description: "Título da avaliação."
+
+      - name: review_comment_message
+        description: "Mensagem da avaliação."
+
+      - name: review_creation_at
+        description: "Data e hora de criação da avaliação."
+
+      - name: review_answer_at
+        description: "Data e hora de resposta à avaliação."
