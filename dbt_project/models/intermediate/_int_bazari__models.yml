@@ -1,6 +1,73 @@
 version: 2
 
 models:
+  - name: int_bazari__sellers_distance
+    description: >
+      Uma linha por pedido. Distância aproximada em linha reta (km) entre o
+      vendedor e o cliente de cada pedido, calculada com a fórmula de Haversine
+      a partir das coordenadas médias dos CEPs (filtradas para o território
+      brasileiro). Considera-se o vendedor do primeiro item do pedido (menor
+      order_item_id). A linha do pedido é sempre preservada, ficando a distância
+      nula quando o pedido não possui itens/vendedor ou quando o CEP do cliente
+      ou do vendedor não possui coordenadas válidas.
+    columns:
+      - name: order_id
+        description: "Identificador do pedido. Define a granularidade do model."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
+
+      - name: customer_id
+        description: "Identificador do cliente do pedido."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__customers')
+                field: customer_id
+
+      - name: customer_zip_code
+        description: "Prefixo do CEP do cliente (5 dígitos)."
+
+      - name: customer_latitude
+        description: "Latitude média do CEP do cliente. Nula quando o CEP não possui coordenadas."
+
+      - name: customer_longitude
+        description: "Longitude média do CEP do cliente. Nula quando o CEP não possui coordenadas."
+
+      - name: seller_id
+        description: >
+          Identificador do vendedor do primeiro item do pedido (menor
+          order_item_id). Fica nulo quando o pedido não possui itens na origem;
+          por isso o teste not_null tem severidade warn.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__sellers')
+                field: seller_id
+
+      - name: seller_zip_code
+        description: "Prefixo do CEP do vendedor (5 dígitos). Nulo quando o pedido não possui vendedor."
+
+      - name: seller_latitude
+        description: "Latitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas ou o pedido não possui vendedor."
+
+      - name: seller_longitude
+        description: "Longitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas ou o pedido não possui vendedor."
+
+      - name: distance_km_amount
+        description: >
+          Distância aproximada em linha reta (km) entre o vendedor e o cliente,
+          calculada com a fórmula de Haversine. Não é a distância de rota. Nula
+          quando qualquer uma das quatro coordenadas estiver ausente.
+
   - name: int_bazari__orders_reviews
     description: >
       União de pedidos e avaliações, uma linha por pedido (order_id).
