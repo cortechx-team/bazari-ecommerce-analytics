@@ -136,3 +136,42 @@ models:
 
       - name: review_answer_at
         description: "Data e hora de resposta à avaliação."
+
+  - name: int_bazari__orders
+    description: "Uma linha por pedido (order_id), base das fatos de vendas e de entregas, agregação de itens e pagamentos antes do join"
+    columns:
+      - name: order_id
+        description: "Id do pedido."
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__orders')
+                field: order_id
+      - name: customer_id
+        description: "Id do cliente."
+        tests:
+          - not_null
+      - name: order_status  
+        description: "Status do pedido"
+      - name: purchased_at
+        description: "Data e hora em que o pedido foi feito"
+      - name: approved_at
+        description: "Aprovação do pedido"
+      - name: delivered_at
+        description: "data em que o pedido foi entregue ao cliente "
+      - name: estimated_delivery_date
+        description: "Data estimada do recebimento da entrega"
+      - name: items_count
+        description: "Quantidade de items"
+      - name: price_amount
+        description: "Soma dos preços do pedido"
+      - name: freight_amount
+        description: "Soma dos fretes do pedido"
+      - name: payment_value
+        description: "Valor total pago pelo pedido (soma de todos os pagamentos do pedido, incluindo parcelamentos e múltiplos meios de pagamento)"
+      - name: payment_installments
+        description: "Número máximo de parcelas utilizado entre todos os pagamentos do pedido"
+      - name: payment_type
+        description: "Meio de pagamento principal do pedido, definido como o de maior valor individual (ex: credit_card, boleto, voucher, debit_card)"
