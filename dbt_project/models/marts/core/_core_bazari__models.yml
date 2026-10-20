@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_bazari__customers
+    description: >
+      Dimensão de clientes compartilhada pelas squads.
+      Uma linha por cliente (`customer_unique_id`). O endereço (CEP, cidade, UF)
+      é o da compra mais recente do cliente (row_number por customer_unique_id,
+      ordenado por purchased_at desc). Coordenadas são a média por CEP em
+      stg_bazari__geolocation; CEPs sem correspondência (ou só com coordenadas
+      fora dos limites do Brasil) ficam com latitude/longitude nulas.
+    columns:
+      - name: customer_unique_id
+        description: >
+          Identificador da pessoa (cliente). Chave primária da dimensão: uma linha por
+          customer_unique_id. Diferente do customer_id, que é gerado a cada pedido na
+          origem. Por isso, uma mesma pessoa pode ter vários customer_id (99.441
+          customer_id para 96.096 customer_unique_id na exploração). Para ligar pedidos
+          a esta dimensão, use stg_bazari__customers para mapear customer_id para
+          customer_unique_id.
+        tests:
+          - unique
+          - not_null
+          
+      - name: zip_code
+        description: CEP da compra mais recente do cliente.
+        tests:
+          - not_null
+
+      - name: city
+        description: Cidade da compra mais recente do cliente.
+        tests:
+          - not_null
+
+      - name: state
+        description: UF da compra mais recente do cliente.
+        tests:
+          - not_null
+
+      - name: customer_latitude
+        description: Latitude média do CEP. Nula quando o CEP não tem geolocalização.
+
+      - name: customer_longitude
+        description: Longitude média do CEP. Nula quando o CEP não tem geolocalização.
