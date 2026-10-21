@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: mart_dim_bazari__sellers
+  - name: dim_bazari__sellers
     description: >
       Uma linha por vendedor. 
     columns:
@@ -16,7 +16,7 @@ models:
                 field: seller_id
 
       - name: zip_code
-        description: "CEP do vendedor associada a latitude e longitude. Pode er nula em CEP sem correspondência."
+        description: "CEP do vendedor associada a latitude e longitude."
 
       - name: city
         description: "Cidade do vendedor."
@@ -27,7 +27,7 @@ models:
         description: "Estado (UF) do vendedor."
 
       - name: seller_latitude
-        description: "Latitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas ou o pedido não possui vendedor."
+        description: "Latitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
 
       - name: seller_longitude
-        description: "Longitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas ou o pedido não possui vendedor."
+        description: "Longitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."

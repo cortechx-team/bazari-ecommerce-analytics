@@ -1,7 +1,7 @@
 with bazari_sellers as (
 
 -- CTE sellers
--- One row for seller (seller_id)
+-- Uma linha por vendedor (seller_id)
 
 SELECT 
     *
