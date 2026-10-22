@@ -2,7 +2,7 @@ with products as (
 
     select
         product_id,
-        nullif(trim(product_category_name), '') as product_category_name,
+        nullif(lower(trim(product_category_name)), '') as product_category_name,
         product_weight_g,
         product_length_cm,
         product_height_cm,
@@ -14,7 +14,7 @@ with products as (
 category_translation as (
 
     select
-        product_category_name,
+        nullif(lower(trim(product_category_name)), '') as product_category_name,
         product_category_name_english
     from {{ ref('stg_bazari__product_category_name_translation') }}
 

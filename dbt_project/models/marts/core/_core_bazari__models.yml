@@ -29,13 +29,21 @@ models:
           - not_null
 
       - name: product_weight_g
-        description: "Peso do produto em gramas."
+        description: >
+          Peso do produto em gramas. Pode conter valores nulos ou zero vindos
+          da origem, preservados sem tratamento.
 
       - name: product_length_cm
-        description: "Comprimento do produto em centímetros."
+        description: >
+          Comprimento do produto em centímetros. Pode conter valores nulos ou
+          zero vindos da origem, preservados sem tratamento.
 
       - name: product_height_cm
-        description: "Altura do produto em centímetros."
+        description: >
+          Altura do produto em centímetros. Pode conter valores nulos ou
+          zero vindos da origem, preservados sem tratamento.
 
       - name: product_width_cm
-        description: "Largura do produto em centímetros."
+        description: >
+          Largura do produto em centímetros. Pode conter valores nulos ou
+          zero vindos da origem, preservados sem tratamento.
