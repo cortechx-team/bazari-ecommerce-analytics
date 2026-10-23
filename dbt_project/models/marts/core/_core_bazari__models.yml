@@ -1,6 +1,84 @@
 version: 2
 
 models:
+  - name: dim_bazari__products
+    description: >
+      Uma linha por produto (product_id). Dimensão compartilhada de produtos
+      contendo a categoria traduzida para o inglês e as dimensões físicas do
+      item. Categorias sem correspondência na tabela de tradução (pc_gamer e
+      portateis_cozinha_e_preparadores_de_alimentos) mantêm o nome original em
+      português como fallback, e produtos sem categoria (nulos ou vazios na origem)
+      são preenchidos com 'unknown'.
+    columns:
+      - name: product_id
+        description: "Identificador único do produto. Define a granularidade do modelo."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__products')
+                field: product_id
+
+      - name: category_name
+        description: >
+          Nome da categoria do produto em inglês. Utiliza o nome original em
+          português como fallback quando não há tradução disponível e 'unknown'
+          quando a categoria original é nula ou vazia.
+        data_tests:
+          - not_null
+
+      - name: product_weight_g
+        description: >
+          Peso do produto em gramas. Pode conter valores nulos ou zero vindos
+          da origem, preservados sem tratamento.
+
+      - name: product_length_cm
+        description: >
+          Comprimento do produto em centímetros. Pode conter valores nulos ou
+          zero vindos da origem, preservados sem tratamento.
+
+      - name: product_height_cm
+        description: >
+          Altura do produto em centímetros. Pode conter valores nulos ou
+          zero vindos da origem, preservados sem tratamento.
+
+      - name: product_width_cm
+        description: >
+          Largura do produto em centímetros. Pode conter valores nulos ou
+          zero vindos da origem, preservados sem tratamento.
+
+  - name: dim_bazari__sellers
+    description: >
+      Uma linha por vendedor (seller_id).
+    columns:
+      - name: seller_id
+        description: "Identificador do vendedor. (Chave Primária)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__sellers')
+                field: seller_id
+
+      - name: zip_code
+        description: "CEP do vendedor associada a latitude e longitude."
+
+      - name: city
+        description: "Cidade do vendedor."
+        data_tests:
+          - not_null
+
+      - name: state
+        description: "Estado (UF) do vendedor."
+
+      - name: seller_latitude
+        description: "Latitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
+
+      - name: seller_longitude
+        description: "Longitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
+
   - name: dim_bazari__customers
     description: >
       Dimensão de clientes compartilhada pelas squads.
@@ -18,23 +96,23 @@ models:
           customer_id para 96.096 customer_unique_id na exploração). Para ligar pedidos
           a esta dimensão, use stg_bazari__customers para mapear customer_id para
           customer_unique_id.
-        tests:
+        data_tests:
           - unique
           - not_null
-          
+
       - name: zip_code
         description: CEP da compra mais recente do cliente.
-        tests:
+        data_tests:
           - not_null
 
       - name: city
         description: Cidade da compra mais recente do cliente.
-        tests:
+        data_tests:
           - not_null
 
       - name: state
         description: UF da compra mais recente do cliente.
-        tests:
+        data_tests:
           - not_null
 
       - name: customer_latitude
