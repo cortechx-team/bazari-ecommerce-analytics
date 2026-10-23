@@ -47,3 +47,34 @@ models:
         description: >
           Largura do produto em centímetros. Pode conter valores nulos ou
           zero vindos da origem, preservados sem tratamento.
+
+  - name: dim_bazari__sellers
+    description: >
+      Uma linha por vendedor (seller_id).
+    columns:
+      - name: seller_id
+        description: "Identificador do vendedor. (Chave Primária)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bazari__sellers')
+                field: seller_id
+
+      - name: zip_code
+        description: "CEP do vendedor associada a latitude e longitude."
+
+      - name: city
+        description: "Cidade do vendedor."
+        data_tests:
+          - not_null
+
+      - name: state
+        description: "Estado (UF) do vendedor."
+
+      - name: seller_latitude
+        description: "Latitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
+
+      - name: seller_longitude
+        description: "Longitude média do CEP do vendedor. Nula quando o CEP não possui coordenadas."
