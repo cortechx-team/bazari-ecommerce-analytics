@@ -20,6 +20,15 @@ customer_orders as (
 ),
 
 ranked as (
+    -- Uma mesma pessoa (customer_unique_id) pode ter vários pedidos, cada um
+    -- com seu próprio customer_id e, às vezes, com endereços diferentes.
+    -- O row_number numera os pedidos de cada pessoa do mais recente (rn = 1)
+    -- para o mais antigo:
+    --   - purchased_at desc: a compra mais recente vem primeiro;
+    --   - nulls last: pedidos sem data ficam por último, para nunca serem
+    --     escolhidos no lugar de um pedido com data;
+    --   - order_id desc: desempate quando duas compras têm o mesmo horário,
+    --     garantindo que o resultado seja sempre o mesmo a cada execução.
     select
         *,
         row_number() over (
@@ -30,6 +39,9 @@ ranked as (
 ),
 
 latest_address as (
+    -- Mantém só o pedido mais recente de cada pessoa (rn = 1). Assim a
+    -- dimensão fica com uma linha por customer_unique_id, e o endereço
+    -- (CEP, cidade, UF) é o da última compra.
     select
         customer_unique_id,
         zip_code,
