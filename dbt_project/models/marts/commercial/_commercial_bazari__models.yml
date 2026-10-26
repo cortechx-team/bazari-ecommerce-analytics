@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: fct_bazari__customer_value
+    description: >
+      Fato de valor de cliente da Squad Comercial. Uma linha por cliente
+      (customer_unique_id). Base do dashboard de segmentação e do modelo de
+      LTV/RFM. É uma agregação da fct_bazari__orders.
+
+      Pedidos válidos: só entram pedidos com status diferente de canceled e
+      unavailable, que não geraram venda. Pessoas que só têm pedidos inválidos
+      (ou pedidos sem itens) não aparecem nesta tabela, por isso ela tem menos
+      linhas que a dim_bazari__customers.
+
+      Data de referência: recency_days é calculado em relação à data da última
+      compra do dataset inteiro (17/10/2018, máximo de purchased_at em
+      stg_bazari__orders), e não à data de hoje. Com a data de hoje, todo mundo
+      teria milhares de dias de recência e a métrica perderia o sentido. Como a
+      última compra válida é de 03/09/2018, a menor recência é 44 dias.
+
+      Scores RFM: recency_score e monetary_score são quintis de 1 a 5
+      (ntile(5), 5 = melhor: compra mais recente / maior gasto). Pessoas com o
+      mesmo valor podem cair em quintis vizinhos, porque o ntile divide em
+      grupos de tamanho igual; o desempate por customer_unique_id deixa o
+      resultado estável entre execuções. frequency_score usa faixas fixas
+      (1 pedido = 1, 2 pedidos = 2, 3 ou mais = 3), e não quintis, porque só
+      cerca de 3% das pessoas compraram mais de uma vez.
+
+      Segmentos (rfm_segment), avaliados nesta ordem; a pessoa fica no primeiro
+      que atender:
+        1. campeões: frequency_score >= 2 e recency_score >= 4 (voltou a comprar e comprou há pouco);
+        2. fiéis: frequency_score >= 2 (voltou a comprar, mas não recentemente);
+        3. novos de alto valor: recency_score >= 4 e monetary_score >= 4 (uma compra recente e de valor alto);
+        4. novos: recency_score >= 4 (uma compra recente);
+        5. em risco: recency_score <= 2 e monetary_score >= 4 (gastou muito, mas não compra há tempo);
+        6. hibernando: recency_score <= 2 (uma compra antiga e de valor baixo ou médio);
+        7. precisam de atenção: os demais (recency_score = 3).
+      Desenho proposto, a validar com a Squad Comercial.
+    columns:
+      - name: customer_unique_id
+        description: "Identificador da pessoa (cliente). Define a granularidade do modelo."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_bazari__customers')
+                field: customer_unique_id
+
+      - name: total_orders_count
+        description: "Quantidade de pedidos válidos distintos da pessoa (count(distinct order_id))."
+
+      - name: ltv_total_spent_amount
+        description: "Valor total gasto pela pessoa nos pedidos válidos: soma de preço dos itens mais frete."
+
+      - name: avg_ticket_amount
+        description: "Ticket médio: ltv_total_spent_amount dividido por total_orders_count."
+
+      - name: recency_days
+        description: "Dias entre a última compra válida da pessoa e a data de referência do dataset (17/10/2018)."
+
+      - name: recency_score
+        description: "Quintil de recência, de 1 a 5. 5 = comprou mais recentemente."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: frequency_score
+        description: "Faixa de frequência: 1 = 1 pedido, 2 = 2 pedidos, 3 = 3 ou mais pedidos."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+
+      - name: monetary_score
+        description: "Quintil de valor gasto (ltv_total_spent_amount), de 1 a 5. 5 = gastou mais."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: rfm_segment
+        description: "Segmento RFM da pessoa, conforme as regras descritas na tabela."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - campeões
+                  - fiéis
+                  - novos de alto valor
+                  - novos
+                  - em risco
+                  - hibernando
+                  - precisam de atenção
