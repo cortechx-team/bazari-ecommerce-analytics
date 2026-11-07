@@ -41,7 +41,7 @@ pedidos_por_cliente as (
     -- independentemente de produto ou categoria.
     select
         customer_unique_id,
-        count(distinct order_id) as pedidos_cliente
+        count(distinct order_id) as pedidos_cliente_qt
     from enriched
     group by customer_unique_id
 ),
@@ -54,7 +54,7 @@ pedidos_por_cliente_categoria as (
     select
         customer_unique_id,
         category_name,
-        count(distinct order_id) as pedidos_categoria
+        count(distinct order_id) as pedidos_categoria_qt
     from enriched
     group by customer_unique_id, category_name
 ),
@@ -66,7 +66,7 @@ pedidos_por_cliente_produto as (
     select
         customer_unique_id,
         product_id,
-        count(distinct order_id) as pedidos_produto
+        count(distinct order_id) as pedidos_produto_qt
     from enriched
     group by customer_unique_id, product_id
 ),
@@ -79,12 +79,12 @@ final as (
         pcp.product_id,
         p.category_name,
         pcp.customer_unique_id,
-        pcp.pedidos_produto,
-        pcc.pedidos_categoria,
-        pc.pedidos_cliente,
-        pcp.pedidos_produto   > 1 as recorrente_produto,
-        pcc.pedidos_categoria > 1 as recorrente_categoria,
-        pc.pedidos_cliente    > 1 as recorrente_geral
+        pcp.pedidos_produto_qt,
+        pcc.pedidos_categoria_qt,
+        pc.pedidos_cliente_qt,
+        pcp.pedidos_produto_qt   > 1 as has_product_repurchase,
+        pcc.pedidos_categoria_qt > 1 as has_category_repurchase,
+        pc.pedidos_cliente_qt    > 1 as has_customer_repurchase
     from pedidos_por_cliente_produto as pcp
     left join products as p
         on pcp.product_id = p.product_id

@@ -122,7 +122,7 @@ models:
       (traduzida por stg_bazari__product_category_name_translation).
 
       Uso recomendado no Looker Studio:
-        - KPI de taxa geral de recompra: clientes com recorrente_geral = true
+        - KPI de taxa geral de recompra: clientes com has_customer_repurchase = true
           dividido pelo total de clientes únicos.
         - Ranking de categorias por taxa de recompra por categoria.
         - Ranking de produtos por taxa de recompra por produto (filtrar
@@ -146,7 +146,7 @@ models:
         data_tests:
           - not_null
 
-      - name: pedidos_produto
+      - name: pedidos_produto_qt
         description: >
           Quantidade de pedidos distintos entregues nos quais o cliente
           comprou aquele produto. Valor mínimo: 1 (todo cliente que aparece
@@ -154,7 +154,7 @@ models:
         data_tests:
           - not_null
 
-      - name: pedidos_categoria
+      - name: pedidos_categoria_qt
         description: >
           Quantidade de pedidos distintos entregues nos quais o cliente
           comprou pelo menos um produto da mesma categoria. Um pedido com
@@ -162,7 +162,7 @@ models:
         data_tests:
           - not_null
 
-      - name: pedidos_cliente
+      - name: pedidos_cliente_qt
         description: >
           Quantidade total de pedidos distintos entregues pelo cliente na loja,
           independentemente de produto ou categoria. Mesmo valor para todas as
@@ -170,7 +170,7 @@ models:
         data_tests:
           - not_null
 
-      - name: recorrente_produto
+      - name: has_product_repurchase
         description: >
           Indicador de recompra do mesmo produto: true se o cliente comprou
           aquele produto em mais de um pedido entregue distinto.
@@ -180,7 +180,7 @@ models:
               arguments:
                 values: [true, false]
 
-      - name: recorrente_categoria
+      - name: has_category_repurchase
         description: >
           Indicador de recompra na mesma categoria: true se o cliente comprou
           produtos daquela categoria em mais de um pedido entregue distinto.
@@ -190,7 +190,7 @@ models:
               arguments:
                 values: [true, false]
 
-      - name: recorrente_geral
+      - name: has_customer_repurchase
         description: >
           Indicador de cliente recorrente na loja: true se o cliente realizou
           mais de um pedido entregue distinto, independentemente de produto
