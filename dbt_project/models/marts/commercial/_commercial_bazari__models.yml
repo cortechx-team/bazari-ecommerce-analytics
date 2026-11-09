@@ -97,3 +97,106 @@ models:
                   - em risco
                   - hibernando
                   - precisam de atenção
+
+  - name: agg_bazari__customer_product_repurchase
+    description: >
+      Tabela agregada de recompra de clientes por produto. Uma linha por
+      combinação de cliente e produto (customer_unique_id x product_id).
+      Base do dashboard de recompra da Squad Comercial no Looker Studio.
+
+      Fonte: só pedidos com order_status = 'delivered' entram nos cálculos.
+      Pedidos cancelados ou indisponíveis não representam venda concluída e
+      são excluídos. Como fct_bazari__orders está no grão de item, a contagem
+      de pedidos usa count(distinct order_id) em todos os níveis.
+
+      Três níveis de recompra são calculados e preservados na mesma tabela:
+        1. Nível produto: o cliente comprou aquele produto em mais de um pedido?
+        2. Nível categoria: o cliente comprou produtos da mesma categoria em
+           mais de um pedido?
+        3. Nível geral: o cliente realizou mais de um pedido na loja,
+           independentemente de produto ou categoria?
+
+      Nota sobre product_name: o dataset de origem (Olist) não contém um campo
+      de nome legível de produto. A identificação do produto é feita pelo
+      product_id. A categoria está disponível em inglês via dim_bazari__products
+      (traduzida por stg_bazari__product_category_name_translation).
+
+      Uso recomendado no Looker Studio:
+        - KPI de taxa geral de recompra: clientes com has_customer_repurchase = true
+          dividido pelo total de clientes únicos.
+        - Ranking de categorias por taxa de recompra por categoria.
+        - Ranking de produtos por taxa de recompra por produto (filtrar
+          apenas produtos com pelo menos 30 clientes compradores para evitar
+          distorcoes estatísticas).
+        - Filtro de categoria: ao filtrar por category_name, todos os
+          indicadores e gráficos da página se atualizam automaticamente.
+    columns:
+      - name: product_id
+        description: "Identificador do produto. Parte da chave composta do modelo (junto com customer_unique_id)."
+        data_tests:
+          - not_null
+
+      - name: category_name
+        description: >
+          Categoria do produto em inglês, obtida de dim_bazari__products.
+          Pode ser nula para produtos sem categoria cadastrada na origem.
+
+      - name: customer_unique_id
+        description: "Identificador único do cliente (pessoa real). Parte da chave composta do modelo (junto com product_id)."
+        data_tests:
+          - not_null
+
+      - name: pedidos_produto_qt
+        description: >
+          Quantidade de pedidos distintos entregues nos quais o cliente
+          comprou aquele produto. Valor mínimo: 1 (todo cliente que aparece
+          na tabela comprou o produto ao menos uma vez).
+        data_tests:
+          - not_null
+
+      - name: pedidos_categoria_qt
+        description: >
+          Quantidade de pedidos distintos entregues nos quais o cliente
+          comprou pelo menos um produto da mesma categoria. Um pedido com
+          dois itens de categorias diferentes conta uma vez em cada categoria.
+        data_tests:
+          - not_null
+
+      - name: pedidos_cliente_qt
+        description: >
+          Quantidade total de pedidos distintos entregues pelo cliente na loja,
+          independentemente de produto ou categoria. Mesmo valor para todas as
+          linhas do mesmo cliente.
+        data_tests:
+          - not_null
+
+      - name: has_product_repurchase
+        description: >
+          Indicador de recompra do mesmo produto: true se o cliente comprou
+          aquele produto em mais de um pedido entregue distinto.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+      - name: has_category_repurchase
+        description: >
+          Indicador de recompra na mesma categoria: true se o cliente comprou
+          produtos daquela categoria em mais de um pedido entregue distinto.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+      - name: has_customer_repurchase
+        description: >
+          Indicador de cliente recorrente na loja: true se o cliente realizou
+          mais de um pedido entregue distinto, independentemente de produto
+          ou categoria.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
