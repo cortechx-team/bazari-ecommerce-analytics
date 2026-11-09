@@ -17,8 +17,8 @@ renamed as (
         cast(seller_id as string) as seller_id,
 
         -- Valores monetários (regra: sufixo _amount)
-        cast(price as double) as price_amount,
-        cast(freight_value as double) as freight_amount,
+        cast(price as float64) as price_amount,
+        cast(freight_value as float64) as freight_amount,
 
         -- Datas e Horários (regra: sufixo _at para timestamp)
         cast(shipping_limit_date as timestamp) as shipping_limit_at
