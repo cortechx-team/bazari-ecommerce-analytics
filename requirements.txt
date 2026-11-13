@@ -3,3 +3,5 @@ dotenv
 supabase
 requests
 pyarrow
+google-cloud-bigquery
+dbt-bigquery

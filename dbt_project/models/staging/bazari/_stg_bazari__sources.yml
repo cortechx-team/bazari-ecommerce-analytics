@@ -2,9 +2,9 @@ version: 2
 
 sources:
   - name: bazari_raw
-    database: cortechx_dw
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
     schema: raw
-    description: "Camada Raw (bruta) do catálogo cortechx_dw no Databricks, contendo dados do Supabase e da API Bazari."
+    description: "Camada Raw (bruta) do dataset raw no BigQuery, contendo dados do Supabase e da API Bazari."
     tables:
       - name: orders
         description: "Tabela de pedidos realizados no e-commerce Bazari."

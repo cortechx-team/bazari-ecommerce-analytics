@@ -7,7 +7,7 @@
   1. Todo modelo de staging DEVE seguir a estrutura em 2 CTEs: `source` e `renamed`.
   2. A CTE `source` lê os dados diretamente de `{{ source('bazari_raw', 'nome_tabela') }}`.
   3. A CTE `renamed` realiza:
-     - Casts explícitos de tipo (string, timestamp, double, integer, boolean).
+     - Casts explícitos de tipo (string, timestamp, float64, integer, boolean).
      - Padronização de nomes de colunas em snake_case e nomes em português ou prefixados pelo squad.
      - Limpeza básica (ex: trim de strings).
   4. O arquivo final deve ser salvo como `stg_bazari__<nome_recurso>.sql`.
@@ -30,7 +30,7 @@ renamed as (
         cast(campo_status as string) as st_status,
 
         -- Valores e Métricas
-        cast(campo_valor as double) as vl_valor,
+        cast(campo_valor as float64) as vl_valor,
         cast(campo_quantidade as integer) as qt_quantidade,
 
         -- Datas e Horários
