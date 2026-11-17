@@ -69,10 +69,12 @@ select
     geo_customer.longitude as customer_longitude,
     
     -- Fórmula de Haversine (distância em KM)
+    -- O BigQuery não tem a função radians, então a conversão de graus para
+    -- radianos é feita multiplicando por pi / 180 (pi = acos(-1)).
     6371 * 2 * asin(sqrt(
-        power(sin(radians(geo_customer.latitude - geo_seller.latitude) / 2), 2)
-        + cos(radians(geo_seller.latitude)) * cos(radians(geo_customer.latitude))
-        * power(sin(radians(geo_customer.longitude - geo_seller.longitude) / 2), 2)
+        power(sin((geo_customer.latitude - geo_seller.latitude) * acos(-1) / 180 / 2), 2)
+        + cos(geo_seller.latitude * acos(-1) / 180) * cos(geo_customer.latitude * acos(-1) / 180)
+        * power(sin((geo_customer.longitude - geo_seller.longitude) * acos(-1) / 180 / 2), 2)
     )) as distance_km_amount
 
 from orders o

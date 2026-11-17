@@ -11,7 +11,8 @@ renamed as (
         cast(payment_sequential as bigint) as payment_sequential_number,
         lower(trim(cast(payment_type as string))) as payment_type,
         cast(payment_installments as bigint) as payment_installments_qty,
-        cast(payment_value as decimal(12,2)) as payment_value
+        -- O BigQuery não aceita numeric(12,2) dentro de cast: arredonda para 2 casas
+        round(cast(payment_value as numeric), 2) as payment_value
     from source
 
 )

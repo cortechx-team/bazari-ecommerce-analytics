@@ -66,6 +66,7 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
+                quote: false
 
       - name: frequency_score
         description: "Faixa de frequência: 1 = 1 pedido, 2 = 2 pedidos, 3 = 3 ou mais pedidos."
@@ -74,6 +75,7 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3]
+                quote: false
 
       - name: monetary_score
         description: "Quintil de valor gasto (ltv_total_spent_amount), de 1 a 5. 5 = gastou mais."
@@ -82,6 +84,7 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
+                quote: false
 
       - name: rfm_segment
         description: "Segmento RFM da pessoa, conforme as regras descritas na tabela."
@@ -179,6 +182,7 @@ models:
           - accepted_values:
               arguments:
                 values: [true, false]
+                quote: false
 
       - name: has_category_repurchase
         description: >
@@ -189,6 +193,7 @@ models:
           - accepted_values:
               arguments:
                 values: [true, false]
+                quote: false
 
       - name: has_customer_repurchase
         description: >
@@ -200,3 +205,4 @@ models:
           - accepted_values:
               arguments:
                 values: [true, false]
+                quote: false

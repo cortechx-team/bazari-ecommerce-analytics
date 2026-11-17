@@ -1,5 +1,5 @@
 -- CTE 1: 'source'
--- Consome os dados brutos da tabela 'order_reviews' definida na fonte 'bazari_raw' (Databricks: cortechx_dw.raw.order_reviews)
+-- Consome os dados brutos da tabela 'order_reviews' definida na fonte 'bazari_raw' (BigQuery: raw.order_reviews)
 with source as (
 
     select * from {{ source('bazari_raw', 'order_reviews') }}
