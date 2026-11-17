@@ -1,13 +1,15 @@
-# Exemplo de configuração de conexão para o dbt com Databricks
+# Exemplo de configuração de conexão para o dbt com BigQuery (Sandbox)
 # Copie este arquivo para ~/.dbt/profiles.yml ou configure em seu ambiente
+#
+# Autenticação sem arquivo de chave (method: oauth): rode uma vez
+# `gcloud auth application-default login`
 dbt_bazari:
   outputs:
     dev:
-      type: databricks
-      catalog: cortechx_dw
-      schema: raw
-      host: "{{ env_var('DATABRICKS_HOST', 'sua-instancia.cloud.databricks.com') }}"
-      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/endpoints/seu-endpoint-id') }}"
-      token: "{{ env_var('DATABRICKS_TOKEN', 'dapi-seu-token-aqui') }}"
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID', 'seu-projeto-gcp') }}"
+      dataset: raw
+      location: "{{ env_var('GCP_LOCATION', 'US') }}"
       threads: 4
   target: dev

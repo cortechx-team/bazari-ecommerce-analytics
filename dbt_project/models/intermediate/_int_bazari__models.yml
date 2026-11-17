@@ -124,6 +124,7 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
+                quote: false
 
       - name: review_comment_title
         description: "Título da avaliação."

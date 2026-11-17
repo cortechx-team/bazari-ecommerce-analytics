@@ -50,7 +50,7 @@ final as (
         -- Não arredondamos: uma entrega minutos após 00:00 viraria 0.00 e
         -- deixaria de bater com is_delayed = true.
         -- Fica null quando o pedido não tem data de entrega.
-        (unix_timestamp(o.delivered_customer_at) - unix_timestamp(o.estimated_delivery_at)) / 86400
+        timestamp_diff(o.delivered_customer_at, o.estimated_delivery_at, second) / 86400
             as delivery_delay_days,
 
         -- true quando a entrega real é posterior à estimada.

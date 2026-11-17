@@ -1,6 +1,6 @@
 # Projeto dbt — Bazari E-Commerce Analytics
 
-Este diretório contém o projeto **dbt (data build tool)** para transformação dos dados brutos do e-commerce Bazari (armazenados no catálogo `cortechx_dw.raw` do Databricks) nas camadas de **Staging**, **Intermediate** e **Marts**.
+Este diretório contém o projeto **dbt (data build tool)** para transformação dos dados brutos do e-commerce Bazari (armazenados no dataset `raw` do BigQuery) nas camadas de **Staging**, **Intermediate** e **Marts**.
 
 ---
 
@@ -40,22 +40,31 @@ Todas as colunas renomeadas devem utilizar **snake_case** e seguir os sufixos pa
 
 ---
 
-## ⚙️ Como Configurar a Conexão com o Databricks
+## ⚙️ Como Configurar a Conexão com o BigQuery
 
 1. Copie o arquivo de exemplo `profiles.yml.example` para o seu diretório home do dbt (`~/.dbt/profiles.yml`):
    ```bash
    cp profiles.yml.example ~/.dbt/profiles.yml
    ```
-2. Defina as variáveis de ambiente necessárias ou preencha diretamente no `~/.dbt/profiles.yml`:
+2. Faça login no Google Cloud (uma vez só; não há arquivo de chave, porque a organização bloqueia chaves de service account):
    ```bash
-   export DATABRICKS_HOST="sua-instancia.cloud.databricks.com"
-   export DATABRICKS_HTTP_PATH="/sql/1.0/endpoints/seu-endpoint-id"
-   export DATABRICKS_TOKEN="dapi-seu-token-aqui"
+   gcloud auth application-default login
    ```
-3. Teste a conexão com o Databricks executando:
+3. Defina as variáveis de ambiente necessárias ou preencha diretamente no `~/.dbt/profiles.yml`:
+   ```bash
+   export GCP_PROJECT_ID="seu-projeto-gcp"
+   export GCP_LOCATION="US"
+   ```
+4. Teste a conexão com o BigQuery executando:
    ```bash
    dbt debug
    ```
+
+### ⚠️ Regras do BigQuery Sandbox (plano gratuito)
+- Tabelas e views são apagadas automaticamente após **60 dias**. Rode a carga do raw (`Ingestion/bigquery_load/`) e depois `dbt build` manualmente todo mês para recriá-las.
+- O armazenamento tem cota **vitalícia** de 10 GiB (apagar dados não devolve a cota). Por isso a carga é mensal e staging/intermediate ficam como `view`.
+- O Sandbox não aceita DML (`INSERT`/`UPDATE`/`MERGE`): não use materialização `incremental` nem `snapshot`.
+- O SQL é GoogleSQL: use `float64` (e não `double`), `date_diff`/`timestamp_diff` (e não `datediff`/`unix_timestamp`) e `date(x)` (e não `to_date`).
 
 ---
 

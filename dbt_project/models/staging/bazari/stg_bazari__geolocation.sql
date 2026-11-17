@@ -8,8 +8,8 @@ renamed as (
         lpad(cast(geolocation_zip_code_prefix as string), 5, '0') as zip_code,
 
         -- Coordenadas (convertidas para números com decimais)
-        cast(geolocation_lat as double) as latitude,
-        cast(geolocation_lng as double) as longitude,
+        cast(geolocation_lat as float64) as latitude,
+        cast(geolocation_lng as float64) as longitude,
 
         -- Padronização de strings (trim para remover espaços e lower/upper)
         trim(lower(geolocation_city)) as city,
