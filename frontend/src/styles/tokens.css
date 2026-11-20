@@ -1,0 +1,62 @@
+/* Identidade visual Bazari — valores copiados do guia oficial.
+   Não criar cores ou fontes novas sem alinhar com a liderança. */
+:root {
+  /* Marca */
+  --petrol: #204d52;
+  --coral: #e9734f;
+  --ink: #1e1d1b;
+  --page: #f4f3ef;
+
+  /* Apoio */
+  --card: #ffffff;
+  --line: #dad7cf;
+  --ink-2: #5f5e5a;
+  --neutral: #9a978e;
+
+  /* Significado fixo */
+  --c-revenue: var(--petrol);   /* receita, volume, normal */
+  --c-alert: var(--coral);      /* atraso, alerta, atenção */
+  --c-ticket: #5b8e94;          /* ticket médio */
+  --c-other: var(--neutral);    /* sem destaque / outros */
+
+  /* Categórica (ordem fixa) */
+  --cat-1: #204d52;
+  --cat-2: #e9734f;
+  --cat-3: #5b8e94;
+  --cat-4: #e3a93b;
+  --cat-5: #7a5c8e;
+  --cat-6: #8a9ba3;
+
+  /* Sequencial */
+  --seq-1: #e3eeee;
+  --seq-2: #b5d1d3;
+  --seq-3: #7fafb3;
+  --seq-4: #4c8087;
+  --seq-5: #204d52;
+  --alert-soft: #fbe3da;
+
+  /* Tipografia */
+  --font: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-page: 24px;
+  --fs-chart: 14px;
+  --fs-kpi: 32px;
+  --fs-label: 12px;
+  --fs-axis: 11px;
+  --fs-note: 10px;
+
+  /* Estados derivados da paleta (sem cores novas) */
+  --hover: color-mix(in srgb, var(--page) 70%, var(--card));
+
+  /* Layout */
+  --radius: 8px;
+  --gap: 16px;
+  --gutter: 28px;
+  --maxw: 1480px;
+  --sb-open: 240px;
+  --sb-closed: 68px;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sidebar: cubic-bezier(0.23, 1, 0.32, 1);
+  --sb-dur: 240ms;
+}
