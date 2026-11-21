@@ -3,3 +3,14 @@ dotenv
 supabase
 requests
 pyarrow
+numpy
+scikit-learn
+lightgbm
+matplotlib
+seaborn
+databricks-sql-connector
+google-cloud-bigquery
+google-auth
+google-api-core
+db-dtypes
+ipykernel
