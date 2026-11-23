@@ -12,6 +12,7 @@ Módulos de Machine Learning para atender as dores das personas do projeto:
 | Modelo | Squad | Notebook | Métricas | Reporte |
 |---|---|---|---|---|
 | Valor de cliente (RFM + LTV), issue #69 | Comercial | [`rfm_ltv_comercial.ipynb`](notebooks/commercial/rfm_ltv_comercial.ipynb) | [`rfm_ltv_comercial_metrics.json`](metrics/rfm_ltv_comercial_metrics.json) | [`rfm_ltv_comercial.md`](reports/rfm_ltv_comercial.md) |
+| Previsão de atraso de entrega, issue #70 | Logística | [`delivery_delay_prediction.ipynb`](notebooks/logistics/delivery_delay_prediction.ipynb) | [`delivery_delay_metrics.json`](metrics/delivery_delay_metrics.json) | [`delivery_delay.md`](reports/delivery_delay.md) |
 
 ## Como rodar os notebooks
 
