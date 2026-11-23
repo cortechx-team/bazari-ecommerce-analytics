@@ -21,7 +21,6 @@ interface Props {
   pages: NavPage[];
   collapsed: boolean;
   onToggle: () => void;
-  isMock: boolean;
 }
 
 const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
@@ -44,7 +43,7 @@ function Label({ show, children }: { show: boolean; children: string }) {
   );
 }
 
-export function Sidebar({ pages, collapsed, onToggle, isMock }: Props) {
+export function Sidebar({ pages, collapsed, onToggle }: Props) {
   const { pathname, search } = useLocation();
   const { filters } = useFilters();
   const warm = (path: string) => PAGE_QUERIES[path] && prefetch(PAGE_QUERIES[path](filters));
@@ -89,17 +88,10 @@ export function Sidebar({ pages, collapsed, onToggle, isMock }: Props) {
       </nav>
 
       <div className="sidebar__foot">
-        <div
-          className={`sidebar__status${isMock ? '' : ' sidebar__status--live'}`}
-          title={
-            isMock
-              ? 'A API do Render ainda não está configurada. Os números são ilustrativos.'
-              : 'Dados carregados da API.'
-          }
-        >
+        <div className="sidebar__status sidebar__status--live" title="Dados agregados carregados do arquivo JSON.">
           <span className="sidebar__dot" aria-hidden="true" />
-          <Label show={!collapsed}>{isMock ? 'Dados de exemplo' : 'Dados da API'}</Label>
-          {collapsed && <span className="sr-only">{isMock ? 'Dados de exemplo' : 'Dados da API'}</span>}
+          <Label show={!collapsed}>Dados agregados</Label>
+          {collapsed && <span className="sr-only">Dados agregados</span>}
         </div>
         <button
           type="button"

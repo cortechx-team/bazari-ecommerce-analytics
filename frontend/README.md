@@ -4,11 +4,9 @@ Dashboard central da Bazari com três páginas: **Visão geral**, **Comercial** 
 Substitui o relatório do Looker Studio (Logística 1–3 e Comercial 1–3) e segue o guia
 de identidade visual (cores, Montserrat, títulos como pergunta de negócio, formatos pt-BR).
 
-O dashboard **não consulta o BigQuery diretamente**: consome uma API publicada no Render,
-que expõe os marts (`cortechx_dw`) já agregados. Enquanto a chave da API não está
-disponível, as telas usam dados de exemplo (`src/mocks/data.ts`), sinalizados na barra
-lateral e no rodapé com "Dados de exemplo". Os dados de exemplo reagem aos filtros só para
-que as transições possam ser testadas; não são reais.
+O dashboard **não consulta o BigQuery diretamente**. O workflow exporta um cubo agregado
+para `public/data/dashboard.json`; as páginas leem esse arquivo com `fetch()` e aplicam os
+filtros no navegador. O cubo não contém identificadores de clientes nem coordenadas.
 
 Documentos de apoio:
 
@@ -27,67 +25,43 @@ npm run dev        # http://localhost:5173
 npm run build      # typecheck + build de produção em dist/
 ```
 
-## Ligando a API do Render
+## Atualizar os dados
 
-1. Copie `.env.example` para `.env.local`.
-2. Preencha `VITE_API_BASE_URL` e `VITE_API_KEY`.
-3. Troque `VITE_USE_MOCK=false`.
+O workflow `.github/workflows/atualizar-dados.yml` consulta o projeto
+`bazari-analytics`, dataset `cortechx_dw`, todos os dias às 09:00 UTC e também pode ser
+executado manualmente pela aba **Actions**. Para habilitar a autenticação no GitHub,
+configure o secret `GCP_SA_KEY` com a chave JSON de uma service account com as permissões
+BigQuery Job User e BigQuery Data Viewer. O workflow publica uma nova versão do JSON no
+repositório quando o conteúdo muda. O agendamento automático do GitHub só roda na branch
+padrão; enquanto a feature estiver em `feat/dashboard`, use a execução manual selecionando
+essa branch ou aguarde o merge para ativar o cron.
 
-Nenhuma tela precisa mudar: cada página chama um endpoint (`src/api/endpoints.ts`) e a
-resposta precisa seguir os tipos de `src/api/types.ts`.
+Para gerar o arquivo localmente, autentique-se com Application Default Credentials e
+execute na raiz do repositório:
 
-> **Atenção à chave:** variáveis `VITE_*` vão para o JavaScript do navegador, então
-> qualquer pessoa com acesso ao dashboard consegue ler a chave. Use na API uma chave
-> **somente leitura**, restrinja o CORS ao domínio do dashboard e nunca reutilize a
-> credencial do BigQuery aqui.
+```bash
+gcloud auth application-default login
+python -m pip install google-cloud-bigquery
+python scripts/exportar.py
+```
 
-## Contrato da API
+O projeto e o dataset podem ser substituídos por `BQ_PROJECT_ID` e `BQ_DATASET_ID`; o
+destino padrão é `frontend/public/data/dashboard.json`. A credencial do BigQuery é usada
+somente pelo script/workflow e nunca é enviada ao navegador.
 
-Todas as rotas são `GET`, recebem o header `X-API-Key` e respondem JSON.
+## Contrato do cubo
 
-| Rota          | Resposta (tipo em `types.ts`) | Usada em                 |
-|---------------|-------------------------------|--------------------------|
-| `/meta`       | `Meta`                        | Rodapé (última atualização) |
-| `/filters`    | `FilterOptions`               | Opções de estado e categoria |
-| `/overview`   | `OverviewData`                | Visão geral              |
-| `/commercial` | `CommercialData`              | Comercial                |
-| `/logistics`  | `LogisticsData`               | Logística                |
-
-Filtros globais vão como query string (todos opcionais):
-
-| Parâmetro  | Valores                                   |
-|------------|-------------------------------------------|
-| `period`   | `2016`, `2017`, `2018`, `last-12m` (ausente = todo o período) |
-| `state`    | UF do cliente, ex.: `SP`                  |
-| `category` | `category_name` da `dim_bazari__products`, ex.: `bed_bath_table` |
-
-Convenções da resposta:
-
-- Taxas como **fração** (`0.0787` = 7,87%); o frontend formata.
-- Valores em reais sem arredondar; meses como `"YYYY-MM"`.
-- Categorias com a chave crua em inglês; o frontend traduz em `src/lib/labels.ts`.
-- `revenueByCategory` e `flowByState` podem trazer uma linha `"others"` com o restante.
-- `previous`: as mesmas métricas dos KPIs no período anterior de mesmo tamanho (2018 → 2017,
-  últimos 12 meses → 12 meses anteriores); `null` quando não há base (todo o período, 2016).
-  É o que alimenta a variação mostrada nos KPIs.
-- `byCategory` (Logística): uma linha por categoria com pedidos, taxa de atraso, dias de
-  atraso e frete médio; alimenta os rankings e a tabela de detalhe.
-
-### De onde vem cada métrica (sugestão para a API)
-
-| Métrica | Mart | Regra |
-|---|---|---|
-| Receita, pedidos, ticket médio, pagamentos, parcelas | `fct_bazari__orders` | exclui `canceled` e `unavailable`; pedidos com `count(distinct order_id)` |
-| Clientes, recompra, segmentos RFM | `fct_bazari__customer_value`, `agg_bazari__customer_product_repurchase` | cliente = `customer_unique_id` |
-| Taxa de atraso, dias de atraso, distância, frete | `fct_bazari__deliveries` | `is_delayed`, `delivery_delay_days`, `distance_km_amount` |
-| Vendedores | `dim_bazari__sellers` | — |
+`dashboard.json` contém `generated_at`, opções de filtro e cubos agregados das sete tabelas
+do BigQuery. Os cubos mantêm totais e quebras por mês, UF e categoria para que os filtros
+de período, estado e categoria continuem funcionando. `customer_unique_id` e coordenadas
+não são publicados; o ID do vendedor aparece apenas nos agregados do ranking logístico.
+O arquivo é público junto com o frontend; não publique nele campos identificáveis de clientes.
 
 ## Estrutura
 
 ```text
 src/
-├── api/          # cliente HTTP, endpoints e tipos (contrato da API)
-├── mocks/        # dados de exemplo usados enquanto a API não está ligada
+├── api/          # leitura do cubo estático, adaptadores e tipos do dashboard
 ├── context/      # filtros globais (sincronizados com a URL)
 ├── hooks/        # useApi: carregamento, erro, cancelamento e "tentar de novo"
 ├── components/

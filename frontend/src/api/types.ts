@@ -1,6 +1,5 @@
-// Contrato esperado da API (Render). Os nomes seguem o padrão de métricas do
-// guia: receita, pedidos, ticket médio, taxa de atraso, dias de atraso,
-// cliente (customer_unique_id) e vendedor.
+// Contrato interno das métricas exibidas pelo dashboard. A origem dos dados é
+// o cubo agregado estático gerado a partir dos marts do BigQuery.
 //
 // Convenções:
 // - taxas sempre como fração (0.0787 = 7,87%)

@@ -177,7 +177,7 @@ Paleta institucional sóbria: um verde-petróleo profundo que carrega quase tudo
 - **Branco de cartão** (card): painéis, faixa de KPIs, barra lateral, controles.
 - **Linha** (line): bordas de 1px, divisórias, grade dos gráficos (0,6px), eixo X.
 - **Texto secundário** (ink-2): subtítulos, legendas, valores nos eixos, rótulos de KPI, rodapé.
-- **Neutro** (neutral): "outros" e barras sem destaque; ponto de status em dados de exemplo; hover de borda dos controles.
+- **Neutro** (neutral): "outros", barras sem destaque e hover de borda dos controles.
 
 ### Named Rules
 **The Coral Is Alarm Rule.** Coral significa sempre atraso ou atenção, nunca receita. Um gráfico de receita destaca a resposta com petróleo (ou petróleo claro, no ticket), nunca com coral.
@@ -241,7 +241,7 @@ Adaptada do componente Sidebar da Wensity (21st.dev). Fundo branco, borda direit
 - **Itens:** 42px de altura, ícone Lucide de 18px (traço 1,8) e rótulo 14px/500 em ink-2; hover escurece o texto e aplica o fundo `--hover`.
 - **Ativo:** pílula petróleo atrás do item, texto branco. A pílula é um elemento único que desliza até o item por `transform` (300ms, `cubic-bezier(0.23, 1, 0.32, 1)`), animada pelo compositor; ela se move no clique, antes de a página nova terminar de renderizar.
 - **Recolher:** largura anima por transição CSS de 240ms em `cubic-bezier(0.23, 1, 0.32, 1)` (interrompível); rótulos entram e saem com fade de 120ms. O logo completo troca pelo símbolo.
-- **Rodapé:** status dos dados (ponto petróleo para API, neutro para dados de exemplo) e botão recolher.
+- **Rodapé:** status dos dados agregados do arquivo JSON e botão recolher.
 
 ### Cabeçalho de página e filtros
 Título com hexágono, frase de contexto, filtros na mesma faixa. Selects de 36px com seta desenhada em ink-2; filtro ativo ganha borda e anel petróleo. "Limpar (n)" é um botão de texto petróleo.

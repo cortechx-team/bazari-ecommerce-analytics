@@ -1,9 +1,14 @@
-// Um endpoint por página. Para ligar a API real basta configurar
-// VITE_API_BASE_URL, VITE_API_KEY e VITE_USE_MOCK=false — as telas não mudam.
-// Cada função devolve uma consulta { key, fn } que passa pelo cache (api/cache.ts).
+// A aplicação consome somente o cubo agregado publicado em public/data.
 
 import type { Query } from './cache';
-import { apiGet, filtersToQuery, USE_MOCK } from './client';
+import {
+  commercialFromCube,
+  dashboardCube,
+  filtersFromCube,
+  logisticsFromCube,
+  metaFromCube,
+  overviewFromCube,
+} from './dashboardCube';
 import type {
   CommercialData,
   FilterOptions,
@@ -12,49 +17,39 @@ import type {
   Meta,
   OverviewData,
 } from './types';
-import * as mock from '../mocks/data';
 
-/** Latência simulada dos dados de exemplo (a API real terá a sua). */
-const MOCK_LATENCY_MS = 150;
-
-function fromMock<T>(build: () => T): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(build()), MOCK_LATENCY_MS));
-}
-
-const keyOf = (route: string, filters?: Filters) => (filters ? `${route}${filtersToQuery(filters)}` : route);
+const keyOf = (route: string, filters?: Filters) => {
+  if (!filters) return route;
+  const search = new URLSearchParams();
+  if (filters.period !== 'all') search.set('period', filters.period);
+  if (filters.state) search.set('state', filters.state);
+  if (filters.category) search.set('category', filters.category);
+  return `${route}?${search.toString()}`;
+};
 
 export const metaQuery = (): Query<Meta> => ({
   key: keyOf('/meta'),
-  fn: (signal) => (USE_MOCK ? fromMock(() => mock.meta) : apiGet<Meta>('/meta', signal)),
+  fn: async () => metaFromCube(await dashboardCube()),
 });
 
 export const filterOptionsQuery = (): Query<FilterOptions> => ({
   key: keyOf('/filters'),
-  fn: (signal) => (USE_MOCK ? fromMock(() => mock.filterOptions) : apiGet<FilterOptions>('/filters', signal)),
+  fn: async () => filtersFromCube(await dashboardCube()),
 });
 
 export const overviewQuery = (filters: Filters): Query<OverviewData> => ({
   key: keyOf('/overview', filters),
-  fn: (signal) =>
-    USE_MOCK
-      ? fromMock(() => mock.overview(filters))
-      : apiGet<OverviewData>(`/overview${filtersToQuery(filters)}`, signal),
+  fn: async () => overviewFromCube(await dashboardCube(), filters),
 });
 
 export const commercialQuery = (filters: Filters): Query<CommercialData> => ({
   key: keyOf('/commercial', filters),
-  fn: (signal) =>
-    USE_MOCK
-      ? fromMock(() => mock.commercial(filters))
-      : apiGet<CommercialData>(`/commercial${filtersToQuery(filters)}`, signal),
+  fn: async () => commercialFromCube(await dashboardCube(), filters),
 });
 
 export const logisticsQuery = (filters: Filters): Query<LogisticsData> => ({
   key: keyOf('/logistics', filters),
-  fn: (signal) =>
-    USE_MOCK
-      ? fromMock(() => mock.logistics(filters))
-      : apiGet<LogisticsData>(`/logistics${filtersToQuery(filters)}`, signal),
+  fn: async () => logisticsFromCube(await dashboardCube(), filters),
 });
 
 /** Consulta de cada página, para pré-carregar a partir da navegação. */

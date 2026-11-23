@@ -35,6 +35,8 @@ Thumbs.db
 
 # Arquivos csv das tabelas do banco de dados
 data*
+!frontend/public/data/
+!frontend/public/data/dashboard.json
 
 dbt_project/.user.yml
 dbt_project/profiles.yml

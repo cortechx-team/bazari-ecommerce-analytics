@@ -23,8 +23,8 @@ sem trocar de ferramenta.
 ## Positioning
 
 Cada gráfico é uma pergunta de negócio com a resposta destacada (padrão herdado do Looker
-e exigido pelo guia de identidade). O painel não consulta o BigQuery diretamente: consome
-uma API no Render com os marts já agregados.
+e exigido pelo guia de identidade). O painel não consulta o BigQuery diretamente: lê um
+cubo agregado estático gerado pelo workflow diário.
 
 ## Operating Context
 
@@ -36,9 +36,10 @@ uma API no Render com os marts já agregados.
 
 ## Capabilities and Constraints
 
-- Frontend em `frontend/` (Vite + React + TypeScript). A API do Render ainda não está
-  disponível (falta a chave); até lá as telas usam dados de exemplo sinalizados na interface.
-- Contrato da API em `frontend/src/api/types.ts`; um endpoint por página.
+- Frontend em `frontend/` (Vite + React + TypeScript), servindo o JSON estático em
+  `frontend/public/data/dashboard.json`.
+- Contratos internos de visualização em `frontend/src/api/types.ts`; filtros e métricas são
+  calculados no navegador a partir do cubo agregado.
 - Filtros globais: período, estado e categoria, válidos nas três páginas.
 - Só tema claro (decisão do usuário; o guia não define tema escuro).
 
@@ -60,8 +61,8 @@ uma API no Render com os marts já agregados.
   44,98% dos vendedores com atraso, 2.965 pedidos não entregues, distância média 576,27 km,
   frete médio R$ 22,82, receita ~R$ 12,7 mi, ~98,7 mil pedidos, ticket médio ~R$ 129,
   ~95,4 mil clientes, ~3,1 mil vendedores, 3,3 parcelas, taxa de recompra 3,00%.
-- Os dados de exemplo em `frontend/src/mocks/data.ts` são ilustrativos; não apresentar
-  como reais.
+- O cubo público não contém identificadores de clientes nem coordenadas. O ID de vendedor
+  é mantido somente para o ranking logístico agregado.
 
 ## Product Principles
 

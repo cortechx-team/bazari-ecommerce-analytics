@@ -2,7 +2,6 @@ import { MotionConfig, motion } from 'motion/react';
 import { LayoutDashboard, ShoppingBag, Truck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { USE_MOCK } from '../../api/client';
 import { prefetch } from '../../api/cache';
 import { filterOptionsQuery, metaQuery, PAGE_QUERIES } from '../../api/endpoints';
 import { useFilters } from '../../context/FiltersContext';
@@ -82,7 +81,7 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <div className="shell">
-        <Sidebar pages={PAGES} collapsed={collapsed} onToggle={toggle} isMock={USE_MOCK} />
+        <Sidebar pages={PAGES} collapsed={collapsed} onToggle={toggle} />
 
         <div className="main">
           <PageHead title={current.label} description={current.description} options={options.data} />
@@ -102,8 +101,7 @@ export function Layout() {
           <footer className="footer">
             <div className="container">
               <span>
-                Fonte dos dados: <code>cortechx_dw</code> · marts (via API)
-                {USE_MOCK && ' · exibindo dados de exemplo'}
+                Fonte dos dados: <code>{meta.data?.source ?? 'cortechx_dw'}</code> · cubo agregado (JSON)
               </span>
               <span>
                 Última atualização:{' '}
