@@ -80,32 +80,40 @@ nos 6 meses seguintes".
 **Leitura:**
 - Segmentar reduz o erro em cerca de um terço frente ao baseline.
 - O erro é pequeno nos segmentos de maior valor (novos de alto valor −2%, em risco +4%).
-- O total é superestimado, provavelmente pela sazonalidade: a calibração tem Black Friday e Natal.
-- Os segmentos são estáveis em tamanho e em ranking de valor.
+- O total é superestimado. A hipótese é a sazonalidade (a calibração tem Black Friday e Natal e o teste
+  não), mas ela não foi comprovada.
+- Os segmentos são estáveis em tamanho e em ranking de valor. O Spearman usa só 7 pontos (os
+  segmentos): é um indício de estabilidade, não um teste estatístico.
 - Os clientes migram muito entre segmentos: 96% dos novos de alto valor viram "em risco" em 6 meses
   sem nova compra.
 
 ## 6. Resultado e tradução para o negócio
 A base atual deve gerar **≈ R$ 180 mil nos próximos 6 meses** sem nenhuma ação, pouco mais de 1% da
 receita histórica. A receita depende de aquisição, e a recompra é a alavanca a desenvolver.
+Como os parâmetros (mar–set/2018) não têm Black Friday nem Natal e os próximos 6 meses têm, o número
+pode estar subestimado; o sentido do viés é incerto, então vale como ordem de grandeza.
 
 **Como o impacto foi estimado:**
-> impacto = clientes × taxa de retorno observada × uplift da ação (premissa) × ticket mediano
+> impacto = clientes × taxa de retorno observada × uplift da ação (premissa) × ticket futuro
+
+O ticket futuro é o valor médio do pedido de quem voltou na janela mais recente, o mesmo do LTV. Não se
+usa o ticket da primeira compra, porque quem volta não gasta o mesmo (em "novos": R$ 70 na primeira
+compra e cerca de R$ 137 na volta).
 
 | Segmento | O que significa para as vendas | Ação sugerida | Impacto em 6 meses |
 |---|---|---|---:|
-| novos de alto valor | Primeira compra grande e recente (mediana de R$ 205), somando 28% da receita. Sem nova compra, 96% viram "em risco" em 6 meses. | Pós-venda caprichado e cupom de 2ª compra (60 dias) | R$ 38,0 mil |
-| em risco | Gastaram muito numa única compra há mais de um ano; são 28% da receita histórica, mas só ~1% volta sozinho. | Reativação com oferta forte, priorizando quem gastou mais | R$ 28,2 mil |
-| precisam de atenção | Uma compra há 7 a 10 meses; sem estímulo, 62% hibernam e 36% entram em risco. | Lembrete com recomendação baseada na 1ª compra | R$ 10,5 mil |
-| novos | Compra recente e pequena (mediana de R$ 70): muita gente, pouco valor individual. | Régua automática de boas-vindas (e-mail, push) | R$ 9,6 mil |
-| fiéis | Já compraram mais de uma vez, mas há quase um ano; voltam mais que a média. | Lembrete de recompra + frete grátis por tempo limitado | R$ 5,3 mil |
-| campeões | Os que mais voltam (6% em 6 meses), mas são só 1,3% da base. | Programa de fidelidade e benefício na próxima compra | R$ 3,9 mil |
-| hibernando | Compra antiga e de baixo valor; dificilmente voltam. | Só comunicação de custo zero (newsletter) | R$ 3,7 mil |
-| **Total** | | | **≈ R$ 99 mil** |
+| novos de alto valor | Primeira compra grande e recente (mediana de R$ 205), somando 28% da receita. Sem nova compra, 96% viram "em risco" em 6 meses. | Pós-venda caprichado e cupom de 2ª compra (60 dias) | R$ 31,9 mil |
+| em risco | Gastaram muito numa única compra há mais de um ano; são 28% da receita histórica, mas só ~1% volta sozinho. | Reativação com oferta forte, priorizando quem gastou mais | R$ 27,2 mil |
+| novos | Compra recente e pequena (mediana de R$ 70): muita gente, pouco valor individual. | Régua automática de boas-vindas (e-mail, push) | R$ 18,7 mil |
+| precisam de atenção | Uma compra há 7 a 10 meses; sem estímulo, 62% hibernam e 36% entram em risco. | Lembrete com recomendação baseada na 1ª compra | R$ 12,6 mil |
+| hibernando | Compra antiga e de baixo valor; dificilmente voltam. | Só comunicação de custo zero (newsletter) | R$ 6,5 mil |
+| campeões | Os que mais voltam (6% em 6 meses), mas são só 1,3% da base. | Programa de fidelidade e benefício na próxima compra | R$ 6,0 mil |
+| fiéis | Já compraram mais de uma vez, mas há quase um ano; voltam mais que a média. | Lembrete de recompra + frete grátis por tempo limitado | R$ 5,8 mil |
+| **Total** | | | **≈ R$ 108,8 mil** |
 
-**Recomendação:** concentrar verba em **novos de alto valor** e **em risco**, que somam 67% do impacto
+**Recomendação:** concentrar verba em **novos de alto valor** e **em risco**, que somam 54% do impacto
 estimado. Os novos de alto valor vêm primeiro: agir logo após a primeira compra é mais barato que
-reativar depois.
+reativar depois. "Novos" é o 3º maior impacto (17%) e tem ação barata e automática.
 
 ## 7. Entrega para o dashboard
 - **Segmento por cliente:** já está na mart (`rfm_segment`).
@@ -118,11 +126,15 @@ reativar depois.
 ## 8. Limitações
 - **Recompra baixa (3%):** o LTV individual fica entre R$ 1 e R$ 12 em 6 meses. O resultado vale só
   por segmento; **não prometemos previsão individual**.
-- **Sazonalidade:** a avaliação superestimou o total em 31%; usar como ordem de grandeza e ranking.
-- **Uma única janela de teste:** o dataset termina em 03/09/2018 (última compra válida).
+- **Sazonalidade:** a avaliação superestimou o total em 31% (hipótese: sazonalidade, não comprovada). Na
+  projeção atual o efeito pode ser o oposto. Usar como ordem de grandeza e ranking.
+- **Uma única janela de teste:** a última compra válida do dataset é de 03/09/2018, então não há como
+  testar em mais janelas. A última compra com qualquer status (17/10/2018) só serve de data de
+  referência da recência.
 - **Recência relativa:** medida em relação à última compra do dataset, e não à data de hoje.
-- **Impacto em R$:** depende de uplifts assumidos e não desconta o custo das ações. Validar com a
-  squad e com teste A/B antes de virar meta.
+- **Impacto em R$:** depende de uplifts assumidos e de um ticket futuro baseado em poucos pedidos por
+  segmento (cerca de 90 em "em risco"; foi R$ 152 na calibração e R$ 204 no teste). Não desconta o custo
+  das ações. Validar com a squad e com teste A/B antes de virar meta.
 - **Melhorias futuras:**
   - dividir "precisam de atenção" por valor;
   - comparar com BG/NBD + Gamma-Gamma;
