@@ -23,4 +23,5 @@ Módulos de Machine Learning para atender as dores das personas do projeto:
 ## Boas práticas
 - Não commitar credenciais: o `.env` fica fora do git e a autenticação usa o `gcloud`.
 - Não commitar dados exportados nem saídas com linhas de clientes. Só agregados.
-- Notebooks só leem as marts. Gravar tabelas no BigQuery só depois de combinar o destino com a liderança.
+- Notebooks leem as marts e gravam só tabelas **agregadas** no dataset `ml` do BigQuery, que alimenta o dashboard. Nunca gravar no `marts` (do dbt) nem publicar linhas de clientes ou pedidos.
+- No Sandbox do BigQuery, as tabelas do `ml` expiram em 60 dias. Para recriá-las, rodar o notebook de novo.

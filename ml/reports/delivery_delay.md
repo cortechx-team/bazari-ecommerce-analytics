@@ -96,14 +96,15 @@ O limiar é o de menor custo total **na validação**.
 - **Variáveis sem efeito no teste** (importância negativa) são candidatas a sair numa próxima versão.
 
 ## 9. Entrega para o dashboard
-O notebook monta três tabelas (conjunto de teste):
-- `feature_importance`: importância de cada variável;
-- `delivery_risk_by_region`: por estado e por categoria, com taxa real, nota média de risco, % de alertas e
-  precisão dos alertas. **Volume mínimo: 100 pedidos**; abaixo disso, `volume_suficiente = False`;
-- `delivery_predictions`: uma linha por pedido do teste, com nota, alerta e decil de risco.
+O dashboard da Bazari lê um cubo agregado gerado a partir do BigQuery. 
+O notebook grava **duas tabelas agregadas** no dataset `ml` (nunca no `marts`, que é do dbt),
+calculadas no conjunto de teste:
+- `ml.delivery_feature_importance`: importância de cada variável;
+- `ml.delivery_risk_by_region`: por estado e por categoria, com taxa real, nota média de risco, % de alertas e
+  precisão dos alertas. **Volume mínimo: 100 pedidos**; abaixo disso, `volume_suficiente = False`.
 
-**Pendente:** combinar com a liderança o destino das tabelas. A gravação fica desligada
-(`WRITE_TO_BIGQUERY = False`) e **não deve usar o dataset `marts`**, que é do dbt.
+A previsão pedido a pedido **não é publicada**, porque o dashboard é público. No Sandbox do BigQuery, as
+tabelas expiram em 60 dias; para recriá-las, basta rodar o notebook de novo.
 
 ## 10. Limitações
 - **Vendedor do primeiro item:** pedido com vários vendedores fica com o do primeiro item na mart.
