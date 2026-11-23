@@ -1,7 +1,10 @@
 pandas
-dotenv
+python-dotenv
 supabase
 requests
 pyarrow
+seaborn
+matplotlib
 google-cloud-bigquery
+db-dtypes
 dbt-bigquery
