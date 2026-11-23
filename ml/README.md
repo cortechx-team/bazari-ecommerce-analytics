@@ -2,5 +2,24 @@
 
 Módulos de Machine Learning para atender as dores das personas do projeto:
 
-- `notebooks/`: Análises exploratórias preliminares e prototipagem de modelos.
-- `src/`: Scripts Python de pré-processamento, engenharia de recursos, treinamento e avaliação de modelos.
+- `notebooks/`: análises exploratórias preliminares e prototipagem de modelos, organizadas por squad (ex.: `notebooks/commercial/`).
+- `metrics/`: métricas de avaliação geradas pelos notebooks (só agregados, nunca linhas de cliente).
+- `reports/`: seções do reporte técnico de cada modelo (método, métricas, limitações).
+- `src/`: scripts Python de pré-processamento, engenharia de recursos, treinamento e avaliação de modelos.
+
+## Modelos
+
+| Modelo | Squad | Notebook | Métricas | Reporte |
+|---|---|---|---|---|
+| Valor de cliente (RFM + LTV), issue #69 | Comercial | [`rfm_ltv_comercial.ipynb`](notebooks/commercial/rfm_ltv_comercial.ipynb) | [`rfm_ltv_comercial_metrics.json`](metrics/rfm_ltv_comercial_metrics.json) | [`rfm_ltv_comercial.md`](reports/rfm_ltv_comercial.md) |
+
+## Como rodar os notebooks
+
+1. Instalar as dependências do `requirements.txt` da raiz.
+2. Copiar o `.env.example` para `.env` e preencher `GCP_PROJECT_ID` e `GCP_LOCATION`.
+3. Fazer login no Google Cloud uma vez: `gcloud auth application-default login`.
+
+## Boas práticas
+- Não commitar credenciais: o `.env` fica fora do git e a autenticação usa o `gcloud`.
+- Não commitar dados exportados nem saídas com linhas de clientes. Só agregados.
+- Notebooks só leem as marts. Gravar tabelas no BigQuery só depois de combinar o destino com a liderança.

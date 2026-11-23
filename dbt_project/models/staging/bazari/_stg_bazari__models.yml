@@ -129,15 +129,21 @@ models:
 
   - name: stg_bazari__order_reviews
     description: >
-      Model de staging das avaliações de pedidos da Bazari, uma avaliação única por linha. 
-      Consome a fonte raw, padroniza os tipos e campos textuais e remove duplicatas 
-      funcionais de uma mesma avaliação, mantendo a resposta mais recente.
+      Model de staging das avaliações de pedidos da Bazari. Uma linha por
+      avaliação e pedido (review_id + order_id). Na origem, a mesma avaliação
+      (review_id) pode estar ligada a mais de um pedido, por isso o review_id
+      sozinho não é único; a unicidade da combinação é garantida pelo teste
+      assert_bazari__order_reviews_review_order_unique. Consome a fonte raw,
+      padroniza os tipos e campos textuais e remove duplicatas funcionais de uma
+      mesma avaliação, mantendo a resposta mais recente.
     columns:
       - name: review_id
-        description: "Identificador único da avaliação após a deduplicação funcional."
+        description: >
+          Identificador da avaliação. Não é único sozinho: a mesma avaliação
+          pode estar ligada a mais de um pedido na origem. Junto com order_id,
+          identifica a linha.
         tests:
           - not_null
-          - unique
 
       - name: order_id
         description: "Identificador do pedido associado à avaliação."
@@ -151,6 +157,8 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
+                # Sem aspas: review_score é inteiro e o BigQuery não compara INT64 com texto
+                quote: false
 
       - name: review_comment_title
         description: "Título da avaliação, convertido para texto e sem espaços nas extremidades."
