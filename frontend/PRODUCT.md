@@ -14,7 +14,7 @@ notebook ou monitor no dia a dia. Uso em celular não é prioridade.
 ## Product Purpose
 
 Dashboard central da Bazari com três páginas (Visão geral, Comercial e Logística) sobre os
-marts do dbt (`cortechx_dw`). Substitui o relatório do Looker Studio "Visão
+marts do dbt (dataset `marts` no BigQuery). Substitui o relatório do Looker Studio "Visão
 Geral-Logística-Comercial_Bazari" (páginas Logística 1–3 e Comercial 1–3), que hoje tem
 gráficos quebrados após a migração para o BigQuery. Sucesso: cada pergunta de negócio do
 Looker é respondida numa tela, legível a distância, e os filtros levam da visão ao recorte

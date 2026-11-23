@@ -28,7 +28,7 @@ npm run build      # typecheck + build de produção em dist/
 ## Atualizar os dados
 
 O workflow `.github/workflows/atualizar-dados.yml` consulta o projeto
-`bazari-analytics`, dataset `cortechx_dw`, todos os dias às 09:00 UTC e também pode ser
+`bazari-analytics`, dataset `marts`, todos os dias às 09:00 UTC e também pode ser
 executado manualmente pela aba **Actions**. Para habilitar a autenticação no GitHub,
 configure o secret `GCP_SA_KEY` com a chave JSON de uma service account com as permissões
 BigQuery Job User e BigQuery Data Viewer. O workflow publica uma nova versão do JSON no
