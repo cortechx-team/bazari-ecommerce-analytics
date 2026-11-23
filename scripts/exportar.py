@@ -14,7 +14,6 @@ from typing import Any
 
 from google.cloud import bigquery
 
-
 DEFAULT_PROJECT = "bazari-analytics"
 DEFAULT_DATASET = "marts"
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "frontend" / "public" / "data" / "dashboard.json"
@@ -152,23 +151,23 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                 LEFT JOIN {products} AS p USING (product_id)
             )
             SELECT
-                IF(GROUPING(month) = 1, 'ALL', month) AS month,
-                IF(GROUPING(state) = 1, 'ALL', COALESCE(state, 'unknown')) AS state,
-                IF(GROUPING(category) = 1, 'ALL', COALESCE(category, 'unknown')) AS category,
-                IFNULL(order_status, 'unknown') AS order_status,
-                IFNULL(payment_type, 'unknown') AS payment_type,
-                payment_installments,
-                COUNT(DISTINCT order_id) AS order_count,
-                COUNT(DISTINCT customer_unique_id) AS customer_count,
-                SUM(item_price_amount) AS item_price_amount,
-                SUM(freight_value_amount) AS freight_value_amount,
+                IF(GROUPING(b.month) = 1, 'ALL', b.month) AS month,
+                IF(GROUPING(b.state) = 1, 'ALL', COALESCE(b.state, 'unknown')) AS state,
+                IF(GROUPING(b.category) = 1, 'ALL', COALESCE(b.category, 'unknown')) AS category,
+                IFNULL(b.order_status, 'unknown') AS order_status,
+                IFNULL(b.payment_type, 'unknown') AS payment_type,
+                b.payment_installments,
+                COUNT(DISTINCT b.order_id) AS order_count,
+                COUNT(DISTINCT b.customer_unique_id) AS customer_count,
+                SUM(b.item_price_amount) AS item_price_amount,
+                SUM(b.freight_value_amount) AS freight_value_amount,
                 COUNT(*) AS `Record Count`
-            FROM base
+            FROM base AS b
             GROUP BY GROUPING SETS (
-                (month, state, category, order_status, payment_type, payment_installments),
-                (month, state, order_status, payment_type, payment_installments),
-                (month, category, order_status, payment_type, payment_installments),
-                (month, order_status, payment_type, payment_installments)
+                (b.month, b.state, b.category, b.order_status, b.payment_type, b.payment_installments),
+                (b.month, b.state, b.order_status, b.payment_type, b.payment_installments),
+                (b.month, b.category, b.order_status, b.payment_type, b.payment_installments),
+                (b.month, b.order_status, b.payment_type, b.payment_installments)
             )
         """,
         "deliveries": f"""
@@ -225,7 +224,7 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                 state,
                 category,
                 COALESCE(seller_id, 'unknown') AS seller_id,
-                ANY_VALUE(seller_state) AS seller_state,
+                seller_state,
                 distance_band,
                 COUNT(DISTINCT order_id) AS order_count,
                 COUNTIF(is_delayed IS NOT NULL) AS delivered_order_count,
@@ -256,16 +255,16 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
             all_time_aggregates AS (
                 SELECT
                     'all' AS period,
-                    IF(GROUPING(state) = 1, 'ALL', COALESCE(state, 'unknown')) AS state,
-                    IF(GROUPING(category) = 1, 'ALL', COALESCE(category, 'unknown')) AS category,
-                    COUNT(DISTINCT customer_unique_id) AS customers,
-                    COUNT(DISTINCT IF(has_category_repurchase, customer_unique_id, NULL)) AS category_repeat_customers,
-                    COUNT(DISTINCT IF(has_customer_repurchase, customer_unique_id, NULL)) AS repeat_customers,
-                    AVG(pedidos_categoria_qt) AS avg_orders_per_category,
-                    AVG(pedidos_cliente_qt) AS avg_orders_per_customer,
+                    IF(GROUPING(a.state) = 1, 'ALL', COALESCE(a.state, 'unknown')) AS state,
+                    IF(GROUPING(a.category) = 1, 'ALL', COALESCE(a.category, 'unknown')) AS category,
+                    COUNT(DISTINCT a.customer_unique_id) AS customers,
+                    COUNT(DISTINCT IF(a.has_category_repurchase, a.customer_unique_id, NULL)) AS category_repeat_customers,
+                    COUNT(DISTINCT IF(a.has_customer_repurchase, a.customer_unique_id, NULL)) AS repeat_customers,
+                    AVG(a.pedidos_categoria_qt) AS avg_orders_per_category,
+                    AVG(a.pedidos_cliente_qt) AS avg_orders_per_customer,
                     COUNT(*) AS `Record Count`
-                FROM all_time
-                GROUP BY GROUPING SETS ((state, category), (state), (category), ())
+                FROM all_time AS a
+                GROUP BY GROUPING SETS ((a.state, a.category), (a.state), (a.category), ())
             ),
             selected_periods AS (
                 SELECT
@@ -373,36 +372,36 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                 LEFT JOIN {customers} AS c USING (customer_unique_id)
                 LEFT JOIN {products} AS p USING (product_id)
                 LEFT JOIN order_sellers AS os USING (order_id)
-                LEFT JOIN {sellers} AS s USING (seller_id)
+                LEFT JOIN {sellers} AS s ON os.seller_id = s.seller_id
             ),
             purchase_rows AS (
                 SELECT
-                    month,
-                    customer_state AS filter_state,
-                    customer_state AS state,
-                    IF(GROUPING(category) = 1, 'ALL', COALESCE(category, 'unknown')) AS category,
-                    COUNT(DISTINCT order_id) AS order_count,
+                    b.month,
+                    b.customer_state AS filter_state,
+                    b.customer_state AS state,
+                    IF(GROUPING(b.category) = 1, 'ALL', COALESCE(b.category, 'unknown')) AS category,
+                    COUNT(DISTINCT b.order_id) AS order_count,
                     'purchase' AS side
-                FROM base
+                FROM base AS b
                 GROUP BY GROUPING SETS (
-                    (month, customer_state, category),
-                    (month, customer_state)
+                    (b.month, b.customer_state, b.category),
+                    (b.month, b.customer_state)
                 )
             ),
             sales_rows AS (
                 SELECT
-                    month,
-                    IF(GROUPING(customer_state) = 1, 'ALL', customer_state) AS filter_state,
-                    seller_state AS state,
-                    IF(GROUPING(category) = 1, 'ALL', COALESCE(category, 'unknown')) AS category,
-                    COUNT(DISTINCT order_id) AS order_count,
+                    b.month,
+                    IF(GROUPING(b.customer_state) = 1, 'ALL', b.customer_state) AS filter_state,
+                    b.seller_state AS state,
+                    IF(GROUPING(b.category) = 1, 'ALL', COALESCE(b.category, 'unknown')) AS category,
+                    COUNT(DISTINCT b.order_id) AS order_count,
                     'sale' AS side
-                FROM base
+                FROM base AS b
                 GROUP BY GROUPING SETS (
-                    (month, customer_state, seller_state, category),
-                    (month, customer_state, seller_state),
-                    (month, seller_state, category),
-                    (month, seller_state)
+                    (b.month, b.customer_state, b.seller_state, b.category),
+                    (b.month, b.customer_state, b.seller_state),
+                    (b.month, b.seller_state, b.category),
+                    (b.month, b.seller_state)
                 )
             )
             SELECT
@@ -420,17 +419,17 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
         "sellers": f"""
             WITH {period_orders_cte}
             SELECT
-                period,
-                IF(GROUPING(state) = 1, 'ALL', state) AS state,
-                IF(GROUPING(category) = 1, 'ALL', category) AS category,
-                COUNT(DISTINCT seller_id) AS sellers
-            FROM period_orders
-            WHERE order_status NOT IN ('canceled', 'unavailable')
+                po.period,
+                IF(GROUPING(po.state) = 1, 'ALL', po.state) AS state,
+                IF(GROUPING(po.category) = 1, 'ALL', po.category) AS category,
+                COUNT(DISTINCT po.seller_id) AS sellers
+            FROM period_orders AS po
+            WHERE po.order_status NOT IN ('canceled', 'unavailable')
             GROUP BY GROUPING SETS (
-                (period, state, category),
-                (period, state),
-                (period, category),
-                (period)
+                (po.period, po.state, po.category),
+                (po.period, po.state),
+                (po.period, po.category),
+                (po.period)
             )
         """,
         "seller_dimension": f"""
