@@ -117,11 +117,11 @@ reativar depois. "Novos" é o 3º maior impacto (17%) e tem ação barata e auto
 
 ## 7. Entrega para o dashboard
 - **Segmento por cliente:** já está na mart (`rfm_segment`).
-- **LTV por segmento:** o notebook gera uma tabela de 7 linhas com LTV, frase, ação e impacto,
-  ligada à mart por `rfm_segment` (formato na seção 6 do notebook).
-- **Pendente:** combinar com a liderança o destino da tabela, que pode ser
-  `ml.ltv_bazari__segments` no BigQuery ou um model dbt. Até lá, a gravação fica desligada.
-  No Sandbox, a tabela teria de ser regravada junto com a carga mensal, porque tabelas expiram em 60 dias.
+- **LTV por segmento:** o notebook grava `ml.ltv_bazari__segments` no BigQuery, uma tabela de 7 linhas com
+  LTV, frase, ação e impacto, ligada à mart por `rfm_segment` (formato na seção 6 do notebook).
+- O dashboard da Bazari (HTML, publicado na Vercel, público e sem login) lê um cubo agregado gerado a partir
+  do BigQuery. Só agregados são publicados.
+- No Sandbox, a tabela expira em 60 dias; para recriá-la, basta rodar o notebook de novo.
 
 ## 8. Limitações
 - **Recompra baixa (3%):** o LTV individual fica entre R$ 1 e R$ 12 em 6 meses. O resultado vale só
