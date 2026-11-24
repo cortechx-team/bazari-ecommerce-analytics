@@ -1,8 +1,7 @@
 name: Atualizar dados do dashboard
 
+# Só manual: a base termina em 2018, então os dados não mudam de um dia para o outro.
 on:
-  schedule:
-    - cron: '0 9 * * *'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +35,7 @@ jobs:
         env:
           BQ_PROJECT_ID: bazari-analytics
           BQ_DATASET_ID: marts
+          BQ_ML_DATASET_ID: ml
         run: python scripts/exportar.py
 
       - name: Publicar atualização
