@@ -49,6 +49,21 @@ O projeto e os datasets podem ser substituídos por `BQ_PROJECT_ID`, `BQ_DATASET
 grava o JSON compacto (sem espaços), o que deixa o arquivo menor. A credencial do BigQuery é usada
 somente pelo script/workflow e nunca é enviada ao navegador.
 
+## Publicar (Vercel)
+
+O site é publicado pela linha de comando, a partir de uma conta pessoal da Vercel (o plano
+gratuito não conecta repositórios privados de organizações do GitHub). Na pasta `frontend/`:
+
+```bash
+npx vercel login
+npx vercel --prod
+```
+
+O `vercel.json` define o build (`npm run build`, saída `dist/`) e manda todas as rotas para
+o `index.html`, para que abrir ou recarregar `/comercial` e `/logistica` funcione. Como não
+há integração com o Git, um push não atualiza o site: depois de mudar o código ou o
+`dashboard.json`, rode `npx vercel --prod` de novo a partir da `main`.
+
 ## Contrato do cubo
 
 `dashboard.json` contém `generated_at`, opções de filtro e cubos agregados das sete tabelas
