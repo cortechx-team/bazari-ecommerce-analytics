@@ -24,10 +24,11 @@ CUBE_COLUMNS = {
         "order_count", "customer_count", "item_price_amount", "freight_value_amount", "Record Count",
     },
     "deliveries": {
-        "month", "state", "category", "seller_id", "seller_state", "distance_band", "order_count",
+        "month", "state", "category", "distance_band", "order_count",
         "delivered_order_count", "delayed_order_count", "total_delay_days", "total_freight_amount",
         "freight_order_count", "total_distance_km", "distance_order_count", "Record Count",
     },
+    "seller_delay_rates": {"period", "state", "category", "active_sellers", "delayed_sellers"},
     "customer_repurchase": {
         "period", "state", "category", "customers", "category_repeat_customers", "repeat_customers",
         "avg_orders_per_category", "avg_orders_per_customer", "Record Count",
@@ -185,8 +186,6 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                 SELECT
                     COALESCE(om.month, 'ALL') AS month,
                     COALESCE(d.customer_state, 'unknown') AS state,
-                    d.seller_id,
-                    s.state AS seller_state,
                     d.order_id,
                     d.is_delayed,
                     d.delivery_delay_days,
@@ -202,7 +201,6 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                     END AS distance_band
                 FROM {deliveries} AS d
                 LEFT JOIN order_months AS om USING (order_id)
-                LEFT JOIN {sellers} AS s USING (seller_id)
             ),
             cube_rows AS (
                 SELECT b.*, COALESCE(oc.category, 'unknown') AS category
@@ -223,8 +221,6 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                 month,
                 state,
                 category,
-                COALESCE(seller_id, 'unknown') AS seller_id,
-                seller_state,
                 distance_band,
                 COUNT(DISTINCT order_id) AS order_count,
                 COUNTIF(is_delayed IS NOT NULL) AS delivered_order_count,
@@ -236,7 +232,67 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
                 COUNT(distance_km_amount) AS distance_order_count,
                 COUNT(*) AS `Record Count`
             FROM cube_rows
-            GROUP BY month, state, category, seller_id, seller_state, distance_band
+            GROUP BY month, state, category, distance_band
+        """,
+        "seller_delay_rates": f"""
+            WITH order_dates AS (
+                SELECT order_id, MIN(DATE(purchased_at)) AS purchase_date
+                FROM {orders}
+                GROUP BY order_id
+            ),
+            order_categories AS (
+                SELECT DISTINCT order_id, COALESCE(p.category_name, 'unknown') AS category
+                FROM {orders} AS o
+                LEFT JOIN {products} AS p USING (product_id)
+            ),
+            reference_date AS (
+                SELECT MAX(purchase_date) AS max_date
+                FROM order_dates
+            ),
+            delivered AS (
+                SELECT
+                    d.seller_id,
+                    d.is_delayed,
+                    COALESCE(d.customer_state, 'unknown') AS state,
+                    oc.category,
+                    od.purchase_date
+                FROM {deliveries} AS d
+                JOIN order_dates AS od USING (order_id)
+                JOIN order_categories AS oc USING (order_id)
+                WHERE d.is_delayed IS NOT NULL
+            ),
+            period_rows AS (
+                SELECT 'all' AS period, delivered.*
+                FROM delivered
+                UNION ALL
+                SELECT CAST(EXTRACT(YEAR FROM purchase_date) AS STRING), delivered.*
+                FROM delivered
+                UNION ALL
+                SELECT 'last-12m', delivered.*
+                FROM delivered
+                CROSS JOIN reference_date
+                WHERE purchase_date BETWEEN
+                    DATE_SUB(DATE_TRUNC(max_date, MONTH), INTERVAL 11 MONTH) AND max_date
+                UNION ALL
+                SELECT 'previous-12m', delivered.*
+                FROM delivered
+                CROSS JOIN reference_date
+                WHERE purchase_date >= DATE_SUB(DATE_TRUNC(max_date, MONTH), INTERVAL 23 MONTH)
+                    AND purchase_date < DATE_SUB(DATE_TRUNC(max_date, MONTH), INTERVAL 11 MONTH)
+            )
+            SELECT
+                r.period,
+                IF(GROUPING(r.state) = 1, 'ALL', r.state) AS state,
+                IF(GROUPING(r.category) = 1, 'ALL', r.category) AS category,
+                COUNT(DISTINCT r.seller_id) AS active_sellers,
+                COUNT(DISTINCT IF(r.is_delayed, r.seller_id, NULL)) AS delayed_sellers
+            FROM period_rows AS r
+            GROUP BY GROUPING SETS (
+                (r.period, r.state, r.category),
+                (r.period, r.state),
+                (r.period, r.category),
+                (r.period)
+            )
         """,
         "customer_repurchase": f"""
             WITH {customer_rollups_ctes},
@@ -464,21 +520,30 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
     }
 
 
+def _run_queries(
+    client: bigquery.Client,
+    queries: dict[str, str],
+    allowed_columns: dict[str, set[str]],
+    section: str,
+) -> dict[str, list[dict[str, Any]]]:
+    results: dict[str, list[dict[str, Any]]] = {}
+    for name, query in queries.items():
+        rows = [dict(row.items()) for row in client.query(query).result()]
+        for row in rows:
+            unexpected = set(row) - allowed_columns[name]
+            if unexpected:
+                raise ValueError(f"Colunas não autorizadas em {section}.{name}: {', '.join(sorted(unexpected))}")
+        results[name] = rows
+    return results
+
+
 def export_cube(
     client: bigquery.Client,
     project: str,
     dataset: str,
     output: Path,
 ) -> None:
-    queries = build_queries(project, dataset)
-    cube: dict[str, list[dict[str, Any]]] = {}
-    for name, query in queries.items():
-        rows = [dict(row.items()) for row in client.query(query).result()]
-        for row in rows:
-            unexpected = set(row) - CUBE_COLUMNS[name]
-            if unexpected:
-                raise ValueError(f"Colunas não autorizadas em cube.{name}: {', '.join(sorted(unexpected))}")
-        cube[name] = rows
+    cube = _run_queries(client, build_queries(project, dataset), CUBE_COLUMNS, "cube")
 
     orders = cube["orders"]
     months = sorted({row["month"] for row in orders if row["month"] != "ALL"})

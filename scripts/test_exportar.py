@@ -63,13 +63,14 @@ class LeakyBigQueryClient(FakeBigQueryClient):
 
 class ExportarTests(unittest.TestCase):
     def test_build_queries_targets_all_seven_marts_and_uses_rollups(self):
-        queries = build_queries("bazari-analytics", "cortechx_dw")
+        queries = build_queries("bazari-analytics", "marts")
 
         self.assertEqual(
             set(queries),
             {
                 "orders",
                 "deliveries",
+                "seller_delay_rates",
                 "customer_repurchase",
                 "customer_value",
                 "customer_frequency",
@@ -84,16 +85,17 @@ class ExportarTests(unittest.TestCase):
         self.assertIn("fct_bazari__deliveries", queries["deliveries"])
         self.assertNotIn("customer_latitude", "".join(queries.values()))
         self.assertNotIn("customer_longitude", "".join(queries.values()))
+        self.assertNotIn("seller_id", queries["deliveries"])
         self.assertTrue(all("{" not in query and "}" not in query for query in queries.values()))
 
     def test_export_serializes_an_aggregate_snapshot(self):
         client = FakeBigQueryClient()
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "dashboard.json"
-            export_cube(client, "bazari-analytics", "cortechx_dw", output)
+            export_cube(client, "bazari-analytics", "marts", output)
             snapshot = json.loads(output.read_text(encoding="utf-8"))
 
-        self.assertEqual(len(client.queries), 10)
+        self.assertEqual(len(client.queries), 11)
         self.assertEqual(snapshot["project_id"], "bazari-analytics")
         self.assertEqual(snapshot["filters"]["states"], ["SP"])
         self.assertEqual(snapshot["filters"]["categories"], ["books"])
@@ -104,7 +106,7 @@ class ExportarTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "dashboard.json"
             with self.assertRaisesRegex(ValueError, "Colunas não autorizadas"):
-                export_cube(LeakyBigQueryClient(), "bazari-analytics", "cortechx_dw", output)
+                export_cube(LeakyBigQueryClient(), "bazari-analytics", "marts", output)
 
     def test_identifiers_are_validated_before_query_construction(self):
         self.assertEqual(_validate_identifier("bazari-analytics", "Projeto"), "bazari-analytics")
