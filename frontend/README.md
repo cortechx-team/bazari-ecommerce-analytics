@@ -28,13 +28,12 @@ npm run build      # typecheck + build de produção em dist/
 ## Atualizar os dados
 
 O workflow `.github/workflows/atualizar-dados.yml` consulta o projeto
-`bazari-analytics`, dataset `marts`, todos os dias às 09:00 UTC e também pode ser
-executado manualmente pela aba **Actions**. Para habilitar a autenticação no GitHub,
-configure o secret `GCP_SA_KEY` com a chave JSON de uma service account com as permissões
-BigQuery Job User e BigQuery Data Viewer. O workflow publica uma nova versão do JSON no
-repositório quando o conteúdo muda. O agendamento automático do GitHub só roda na branch
-padrão; enquanto a feature estiver em `feat/dashboard`, use a execução manual selecionando
-essa branch ou aguarde o merge para ativar o cron.
+`bazari-analytics` (datasets `marts` e `ml`) e roda só manualmente, pela aba **Actions**,
+escolhendo a branch. Não há agendamento: a base termina em 2018, então os dados não mudam
+de um dia para o outro. Para habilitar a autenticação no GitHub, configure o secret
+`GCP_SA_KEY` com a chave JSON de uma service account com as permissões BigQuery Job User e
+BigQuery Data Viewer. O workflow commita uma nova versão do JSON na branch escolhida quando
+o conteúdo muda.
 
 Para gerar o arquivo localmente, autentique-se com Application Default Credentials e
 execute na raiz do repositório:
@@ -45,8 +44,9 @@ python -m pip install google-cloud-bigquery
 python scripts/exportar.py
 ```
 
-O projeto e o dataset podem ser substituídos por `BQ_PROJECT_ID` e `BQ_DATASET_ID`; o
-destino padrão é `frontend/public/data/dashboard.json`. A credencial do BigQuery é usada
+O projeto e os datasets podem ser substituídos por `BQ_PROJECT_ID`, `BQ_DATASET_ID` e
+`BQ_ML_DATASET_ID`; o destino padrão é `frontend/public/data/dashboard.json`. O script
+grava o JSON compacto (sem espaços), o que deixa o arquivo menor. A credencial do BigQuery é usada
 somente pelo script/workflow e nunca é enviada ao navegador.
 
 ## Contrato do cubo
@@ -57,6 +57,13 @@ de período, estado e categoria continuem funcionando. `customer_unique_id` e co
 não são publicados. IDs de vendedores também não são incluídos: o KPI de vendedores com
 atraso usa contagens agregadas por período, UF e categoria. O arquivo é público junto com o
 frontend; não publique nele campos identificáveis de clientes.
+
+A seção `models` traz os resultados agregados dos modelos de ML (dataset `ml`): valor
+previsto por segmento RFM (`customer_segments_ltv`), o que mais pesa na previsão de atraso
+(`delay_feature_importance`) e o desempenho do modelo por estado e categoria
+(`delay_risk_by_region`). São resultados fixos e não seguem os filtros. As tabelas do `ml`
+são criadas pelos notebooks em `ml/notebooks/` e, no Sandbox do BigQuery, expiram em 60
+dias; se sumirem, rode os notebooks de novo antes de exportar.
 
 ## Estrutura
 
