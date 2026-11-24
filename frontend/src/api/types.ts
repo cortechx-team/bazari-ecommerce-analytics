@@ -100,6 +100,54 @@ export interface CommercialData {
     byCategory: { category: string; rate: number; customers: number }[];
   };
   rfmSegments: RfmSegment[];
+  /** Previsão de valor por segmento (modelo de ML; não segue os filtros). Vazio se não publicado. */
+  ltvSegments: LtvSegment[];
+}
+
+/* ---------- Modelos de ML (resultados fixos, não seguem os filtros) ---------- */
+
+export interface LtvSegment {
+  segment: string;
+  customers: number;
+  shareOfCustomers: number;
+  shareOfRevenue: number;
+  /** Chance de o cliente comprar de novo nos próximos 6 meses */
+  returnRate: number;
+  /** Valor esperado por cliente nos próximos 6 meses */
+  ltv6mPerCustomer: number;
+  /** Valor esperado do segmento inteiro nos próximos 6 meses */
+  futureValue6m: number;
+  summary: string;
+  action: string;
+  /** Aumento suposto na taxa de volta com a ação (premissa) */
+  upliftAssumption: number;
+  estimatedImpact: number;
+  referenceDate: string;
+}
+
+export interface DelayDriver {
+  feature: string;
+  rank: number;
+  /** Quanto o ROC-AUC cai ao embaralhar a variável (0,31 = 31 pontos) */
+  aucDrop: number;
+}
+
+export interface DelayRisk {
+  group: string;
+  orders: number;
+  observedDelayRate: number;
+  /** Fração dos pedidos que o modelo marcou como "vai atrasar" */
+  alertShare: number;
+  /** Dos alertas, quantos atrasaram de fato */
+  alertPrecision: number;
+}
+
+export interface DelayModel {
+  threshold: number;
+  drivers: DelayDriver[];
+  /** Só grupos com volume suficiente (100 pedidos ou mais no teste) */
+  riskByState: DelayRisk[];
+  riskByCategory: DelayRisk[];
 }
 
 /* ---------- Logística ---------- */
@@ -132,4 +180,6 @@ export interface LogisticsData {
   delayByDistance: { band: string; delayRate: number; orders: number }[];
   /** Uma linha por categoria: volume, atraso e frete (tabela de detalhe) */
   byCategory: CategoryLogistics[];
+  /** Previsão de atraso (modelo de ML; não segue os filtros). null se não publicado. */
+  delayModel: DelayModel | null;
 }

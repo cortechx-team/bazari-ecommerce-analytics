@@ -68,3 +68,25 @@ export const STATES: Record<string, string> = {
 export function stateLabel(uf: string): string {
   return STATES[uf] ?? uf;
 }
+
+const FEATURE_LABELS: Record<string, string> = {
+  prazo_prometido_dias: 'Prazo prometido',
+  seller_state: 'Estado do vendedor',
+  mes_compra: 'Mês da compra',
+  n_items: 'Nº de itens',
+  taxa_atraso_vendedor: 'Histórico de atraso do vendedor',
+  category_name: 'Categoria',
+  dia_semana: 'Dia da semana',
+  distance_km_amount: 'Distância',
+  total_weight_g: 'Peso',
+  customer_state: 'Estado do cliente',
+  total_volume_cm3: 'Volume',
+  frete_por_km: 'Frete por km',
+  mesmo_estado: 'Vendedor e cliente no mesmo estado',
+  total_freight_amount: 'Valor do frete',
+};
+
+/** Nome amigável das variáveis do modelo de atraso. */
+export function featureLabel(key: string): string {
+  return FEATURE_LABELS[key] ?? key;
+}

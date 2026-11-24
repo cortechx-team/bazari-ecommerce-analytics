@@ -1,3 +1,4 @@
+import { delayModel, ltvSegments, type ModelsSnapshot } from './models';
 import type {
   CommercialData,
   FilterOptions,
@@ -130,6 +131,8 @@ interface DashboardCube {
     products: ProductRow[];
     flow: FlowRow[];
   };
+  /** Resultados dos modelos de ML; opcional para cubos gerados antes deles. */
+  models?: ModelsSnapshot;
 }
 
 let snapshotPromise: Promise<DashboardCube> | undefined;
@@ -546,6 +549,7 @@ export function commercialFromCube(cube: DashboardCube, filters: Filters): Comme
       byCategory: repurchaseByCategory(cube, filters),
     },
     rfmSegments: rfm,
+    ltvSegments: ltvSegments(cube.models),
   };
 }
 
@@ -697,5 +701,6 @@ export function logisticsFromCube(cube: DashboardCube, filters: Filters): Logist
     flowByState: flowByState(cube, filters, months),
     delayByDistance: byDistance(cube, filters, months),
     byCategory: logisticsByCategory(cube, filters, months),
+    delayModel: delayModel(cube.models),
   };
 }

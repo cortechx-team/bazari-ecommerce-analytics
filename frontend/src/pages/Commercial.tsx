@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { commercialQuery } from '../api/endpoints';
+import type { LtvSegment } from '../api/types';
 import { BarList } from '../components/charts/BarList';
 import { Heatmap } from '../components/charts/Heatmap';
 import { ATTENTION_SEGMENT, RfmSegments, RFM_EXPLANATION } from '../components/charts/RfmSegments';
 import { TrendChart } from '../components/charts/TrendChart';
 import { C, SEQUENTIAL } from '../components/charts/theme';
 import { Panel, SectionHead, type AnswerTone } from '../components/ui/Card';
+import { DataTable, type Column } from '../components/ui/DataTable';
 import { Kpi, KpiRow } from '../components/ui/Kpi';
 import { Segmented } from '../components/ui/Segmented';
 import { useFilters } from '../context/FiltersContext';
@@ -20,11 +22,44 @@ import {
   formatNumber,
   formatPercent,
   monthAbbr,
+  sentenceCase,
 } from '../lib/format';
 import { categoryLabel, paymentLabel } from '../lib/labels';
 import { comparisonLabel } from '../lib/period';
 
 type Metric = 'revenue' | 'orders' | 'avgTicket';
+
+const LTV_COLUMNS: Column<LtvSegment>[] = [
+  {
+    key: 'segment',
+    header: 'Segmento',
+    sortValue: (r) => r.segment,
+    render: (r) => <strong>{sentenceCase(r.segment)}</strong>,
+  },
+  { key: 'customers', header: 'Clientes', numeric: true, sortValue: (r) => r.customers, render: (r) => formatNumber(r.customers) },
+  {
+    key: 'returnRate',
+    header: 'Voltam em 6 meses',
+    numeric: true,
+    sortValue: (r) => r.returnRate,
+    render: (r) => formatPercent(r.returnRate),
+  },
+  {
+    key: 'ltv',
+    header: 'Valor esperado por cliente',
+    numeric: true,
+    sortValue: (r) => r.ltv6mPerCustomer,
+    render: (r) => formatCurrency(r.ltv6mPerCustomer),
+  },
+  { key: 'action', header: 'Ação recomendada', render: (r) => <span className="cell-text">{r.action}</span> },
+  {
+    key: 'impact',
+    header: 'Impacto estimado',
+    numeric: true,
+    sortValue: (r) => r.estimatedImpact,
+    render: (r) => formatCurrencyCompact(r.estimatedImpact),
+  },
+];
 
 const MONTHS_LONG = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -142,6 +177,9 @@ export function Commercial() {
         ? undefined
         : '2017 é o último ano completo do dataset';
   const atRisk = data?.rfmSegments.find((s) => s.segment === ATTENTION_SEGMENT);
+  const ltv = data?.ltvSegments ?? [];
+  const topImpact = ltv[0];
+  const totalImpact = ltv.reduce((sum, s) => sum + s.estimatedImpact, 0);
 
   return (
     <div className="grid">
@@ -416,6 +454,39 @@ export function Commercial() {
       >
         {data && <RfmSegments data={data.rfmSegments} />}
       </Panel>
+
+      {ltv.length > 0 && (
+        <>
+          <SectionHead
+            title="Previsão de valor por segmento"
+            description="Modelo de ML: quanto cada grupo de clientes deve gastar nos próximos 6 meses e onde agir. É um resultado fixo do modelo e não muda com os filtros."
+          />
+
+          <Panel
+            span={12}
+            title="Onde uma ação traz mais retorno?"
+            subtitle={`Previsão para os 6 meses seguintes a ${topImpact.referenceDate.split('-').reverse().join('/')}; clique nos cabeçalhos para ordenar`}
+            answer={
+              <>
+                <strong>{sentenceCase(topImpact.segment)}</strong> é onde agir primeiro: cerca de{' '}
+                <strong>{formatCurrencyCompact(topImpact.estimatedImpact)}</strong> a mais em 6 meses, de{' '}
+                {formatCurrencyCompact(totalImpact)} no total dos segmentos.
+              </>
+            }
+            footnote="Impacto estimado = clientes × chance de voltar × aumento suposto com a ação (de 25% a 100%, conforme o segmento) × ticket futuro. As premissas de aumento são estimativas a validar com o negócio."
+            bodyHeight={200}
+            {...state}
+          >
+            <DataTable
+              caption="Previsão de valor e ação recomendada por segmento"
+              rows={ltv}
+              columns={LTV_COLUMNS}
+              rowKey={(r) => r.segment}
+              initialSort={{ key: 'impact', dir: 'desc' }}
+            />
+          </Panel>
+        </>
+      )}
     </div>
   );
 }

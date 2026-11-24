@@ -1266,3 +1266,11 @@ a {
 .col__label {
   transition: y 300ms var(--ease-out);
 }
+
+/* Texto corrido dentro de tabela (ex.: ação recomendada) */
+.cell-text {
+  display: block;
+  min-width: 240px;
+  max-width: 420px;
+  color: var(--ink-2);
+}

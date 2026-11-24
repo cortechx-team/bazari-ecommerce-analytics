@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { logisticsQuery } from '../api/endpoints';
-import type { CategoryLogistics } from '../api/types';
+import type { CategoryLogistics, DelayRisk } from '../api/types';
 import { BarList } from '../components/charts/BarList';
 import { ColumnChart } from '../components/charts/ColumnChart';
 import { PairedBars } from '../components/charts/PairedBars';
@@ -13,13 +13,55 @@ import { useFilters } from '../context/FiltersContext';
 import { useApi } from '../hooks/useApi';
 import { average, maxBy } from '../lib/chartData';
 import { formatCompact, formatCurrency, formatMonthLong, formatMonthShort, formatNumber, formatPercent } from '../lib/format';
-import { categoryLabel, stateLabel } from '../lib/labels';
+import { categoryLabel, featureLabel, stateLabel } from '../lib/labels';
 import { comparisonLabel } from '../lib/period';
 
 /** Coral suave da escala de atraso — usado nas barras que não são o destaque. */
 const CORAL_SOFT = scaleColor(ALERT_SCALE, 0.45);
 /** Volume mínimo para o ranking de atraso por categoria não ser ruído de amostra pequena */
 const MIN_ORDERS = 100;
+/** Quantas variáveis do modelo mostrar no gráfico de importância */
+const TOP_DRIVERS = 6;
+/** Queda mínima de ROC-AUC (0,1 pt) para a variável aparecer no gráfico */
+const MIN_AUC_DROP = 0.001;
+const MODEL_NOTE =
+  'Resultado do modelo nos pedidos do período de teste (fim de maio a agosto de 2018), só grupos com 100 pedidos ou mais.';
+
+/** Queda do ROC-AUC (0,312) -> "31,2 pts" */
+function formatAucDrop(value: number): string {
+  return `${formatNumber(value * 100, 1)} pts`;
+}
+
+const RISK_COLUMNS: Column<DelayRisk>[] = [
+  {
+    key: 'group',
+    header: 'Categoria',
+    sortValue: (r) => categoryLabel(r.group),
+    render: (r) => categoryLabel(r.group),
+  },
+  { key: 'orders', header: 'Pedidos', numeric: true, sortValue: (r) => r.orders, render: (r) => formatNumber(r.orders) },
+  {
+    key: 'observed',
+    header: 'Atrasaram',
+    numeric: true,
+    sortValue: (r) => r.observedDelayRate,
+    render: (r) => formatPercent(r.observedDelayRate),
+  },
+  {
+    key: 'alertShare',
+    header: 'Em alerta',
+    numeric: true,
+    sortValue: (r) => r.alertShare,
+    render: (r) => formatPercent(r.alertShare),
+  },
+  {
+    key: 'precision',
+    header: 'Alertas que atrasaram',
+    numeric: true,
+    sortValue: (r) => r.alertPrecision,
+    render: (r) => formatPercent(r.alertPrecision),
+  },
+];
 
 /** "1.000 a 2.000 km" -> "1–2 mil" (rótulo curto do eixo; o tooltip mostra o nome completo) */
 function shortBand(band: string): string {
@@ -87,6 +129,10 @@ export function Logistics() {
     sales: r.sales,
   }));
   const sp = data?.flowByState.find((r) => r.state === 'SP');
+
+  const model = data?.delayModel ?? null;
+  const drivers = model ? model.drivers.filter((d) => d.aucDrop >= MIN_AUC_DROP).slice(0, TOP_DRIVERS) : [];
+  const riskStates = model ? model.riskByState.slice(0, 10) : [];
 
   const categoryColumns: Column<CategoryLogistics>[] = [
     {
@@ -418,6 +464,100 @@ export function Logistics() {
         )}
       </Panel>
 
+      {model && drivers.length > 0 && (
+        <>
+          <SectionHead
+            title="Previsão de atraso"
+            description={`Modelo de ML que estima, na hora da compra, se o pedido vai atrasar. Acima da nota ${formatNumber(model.threshold, 2)}, o pedido vira alerta. É um resultado fixo do modelo e não muda com os filtros.`}
+          />
+
+          <Panel
+            span={6}
+            title="O que mais pesa na previsão de atraso?"
+            subtitle="Quanto o acerto do modelo (ROC-AUC) cai sem cada informação"
+            answerTone="coral"
+            answer={
+              <>
+                <strong>{featureLabel(drivers[0].feature)}</strong> é o que mais pesa: sem essa informação, o acerto cai{' '}
+                <strong>{formatAucDrop(drivers[0].aucDrop)}</strong>
+                {drivers[1] && <>, contra {formatAucDrop(drivers[1].aucDrop)} da segunda colocada</>}.
+              </>
+            }
+            footnote="ROC-AUC mede o quanto o modelo separa pedidos que atrasam dos que não atrasam (0,5 = sorteio; 1 = perfeito). Variáveis com efeito menor que 0,1 pt ficaram de fora."
+            {...state}
+          >
+            <BarList
+              data={drivers.map((d, i) => ({
+                key: d.feature,
+                label: featureLabel(d.feature),
+                value: d.aucDrop,
+                tone: i === 0 ? 'highlight' : 'base',
+              }))}
+              seriesLabel="Queda no acerto"
+              format={formatAucDrop}
+              color={CORAL_SOFT}
+              labelWidth={190}
+            />
+          </Panel>
+
+          <Panel
+            span={6}
+            title="Onde o modelo mais alerta, e quanto acerta?"
+            subtitle="Estados do cliente com mais pedidos em alerta, 10 maiores"
+            answerTone="coral"
+            answer={
+              riskStates[0] && (
+                <>
+                  <strong>{stateLabel(riskStates[0].group)}</strong> tem{' '}
+                  <strong>{formatPercent(riskStates[0].alertShare)}</strong> dos pedidos em alerta; desses,{' '}
+                  {formatPercent(riskStates[0].alertPrecision)} atrasaram de fato.
+                </>
+              )
+            }
+            footnote={MODEL_NOTE}
+            empty={riskStates.length === 0}
+            {...state}
+          >
+            <BarList
+              data={riskStates.map((r, i) => ({
+                key: r.group,
+                label: stateLabel(r.group),
+                shortLabel: r.group,
+                value: r.alertShare,
+                tone: r.group === filters.state || (!filters.state && i < 3) ? 'highlight' : 'base',
+                extra: [
+                  { label: 'Atrasaram', value: formatPercent(r.observedDelayRate) },
+                  { label: 'Alertas que atrasaram', value: formatPercent(r.alertPrecision) },
+                  { label: 'Pedidos', value: formatNumber(r.orders) },
+                ],
+              }))}
+              seriesLabel="Pedidos em alerta"
+              format={(v) => formatPercent(v)}
+              color={CORAL_SOFT}
+              labelWidth={170}
+            />
+          </Panel>
+
+          <Panel
+            span={12}
+            title="Como o modelo se sai em cada categoria?"
+            subtitle="Pedidos em alerta e quantos desses atrasaram de fato; clique nos cabeçalhos para ordenar"
+            footnote={`${MODEL_NOTE} De cada 100 alertas, cerca de 14 viram atraso: use para priorizar o acompanhamento, não como certeza.`}
+            bodyHeight={200}
+            empty={model.riskByCategory.length === 0}
+            {...state}
+          >
+            <DataTable
+              caption="Desempenho do modelo de atraso por categoria"
+              rows={model.riskByCategory}
+              columns={RISK_COLUMNS}
+              rowKey={(r) => r.group}
+              initialSort={{ key: 'alertShare', dir: 'desc' }}
+              limit={10}
+            />
+          </Panel>
+        </>
+      )}
     </div>
   );
 }
