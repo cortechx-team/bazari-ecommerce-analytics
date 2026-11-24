@@ -49,6 +49,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   voucher: 'Voucher',
   debit_card: 'Cartão de débito',
   not_defined: 'Não definido',
+  unknown: 'Não definido',
 };
 
 export function paymentLabel(key: string): string {

@@ -102,7 +102,12 @@ export function Commercial() {
   const paymentsTotal = payments.reduce((s, p) => s + p.orders, 0) || 1;
   const buckets = data?.repurchase.ordersPerCustomer ?? [];
   const customersTotal = buckets.reduce((s, b) => s + b.customers, 0) || 1;
-  const repurchaseByCategory = data ? [...data.repurchase.byCategory].sort((a, b) => b.rate - a.rate) : [];
+  const repurchaseByCategory = data
+    ? [...data.repurchase.byCategory]
+        .filter((c) => (filters.category ? true : c.customers >= 30))
+        .sort((a, b) => b.rate - a.rate)
+        .slice(0, 8)
+    : [];
 
   const categories = data ? categoryBars(data.revenueByCategory, { limit: 10, highlightTop: 3, includeOthers: false }) : [];
   const revenueTotal = data?.revenueByCategory.reduce((s, r) => s + r.value, 0) || 1;
@@ -110,9 +115,26 @@ export function Commercial() {
     .filter((c) => c.tone === 'highlight')
     .reduce((s, c) => s + c.value, 0) / revenueTotal;
 
-  const seasonRows = data ? Array.from(new Set(data.seasonality.rows.map((r) => r.category))) : [];
-  const seasonPeak = data ? mostCommonPeak(data.seasonality.rows) : undefined;
-  const seasonMonths = data ? Array.from(new Set(data.seasonality.rows.map((r) => r.month))).sort((a, b) => a - b) : [];
+  const topSeasonCategories = (() => {
+    if (!data) return [];
+    const totals = new Map<string, number>();
+    for (const r of data.seasonality.rows) {
+      totals.set(r.category, (totals.get(r.category) ?? 0) + r.revenue);
+    }
+    return Array.from(totals.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([cat]) => cat);
+  })();
+  const topSeasonSet = new Set(topSeasonCategories);
+  const seasonRows = topSeasonCategories;
+  const seasonRowsData = data
+    ? data.seasonality.rows.filter((r) => topSeasonSet.has(r.category))
+    : [];
+  const seasonPeak = data ? mostCommonPeak(seasonRowsData) : undefined;
+  const seasonMonths = data
+    ? Array.from(new Set(seasonRowsData.map((r) => r.month))).sort((a, b) => a - b)
+    : [];
   const seasonNote =
     filters.period === '2018'
       ? '2018 vai só até agosto no dataset'
@@ -293,7 +315,7 @@ export function Commercial() {
           <Heatmap
             rows={seasonRows}
             cols={seasonMonths}
-            cells={data.seasonality.rows.map((r) => ({ row: r.category, col: r.month, value: r.revenue }))}
+            cells={seasonRowsData.map((r) => ({ row: r.category, col: r.month, value: r.revenue }))}
             rowLabel={categoryLabel}
             colLabel={monthAbbr}
             format={formatCurrencyCompact}
@@ -339,7 +361,11 @@ export function Commercial() {
       <Panel
         span={8}
         title="Em quais categorias os clientes mais voltam a comprar?"
-        subtitle="Taxa de recompra na categoria: clientes com mais de um pedido nela"
+        subtitle={
+          filters.category
+            ? 'Taxa de recompra na categoria selecionada'
+            : 'Top 8 categorias com maior taxa de recompra (mínimo de 30 clientes)'
+        }
         answer={
           repurchaseByCategory[0] && k && (
             <>
