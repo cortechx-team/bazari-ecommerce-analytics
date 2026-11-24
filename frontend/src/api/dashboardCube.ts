@@ -165,7 +165,7 @@ function isDashboardCube(value: unknown): value is DashboardCube {
 export function dashboardCube(): Promise<DashboardCube> {
   if (!snapshotPromise) {
     const url = `${import.meta.env.BASE_URL}data/dashboard.json`;
-    snapshotPromise = fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } })
+    snapshotPromise = fetch(url, { headers: { Accept: 'application/json' } })
       .then(async (response) => {
         if (!response.ok) {
           throw new Error(`Não foi possível carregar os dados do dashboard (HTTP ${response.status}).`);
