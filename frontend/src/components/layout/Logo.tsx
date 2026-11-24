@@ -1,4 +1,4 @@
-// Logotipo oficial, extraído do relatório do Looker (fundo removido, desenho intacto).
+// Logotipo oficial da Bazari (fundo removido, desenho intacto).
 // bazari-logo.png = símbolo + nome; bazari-mark.png = só o símbolo (barra recolhida).
 
 export function Logo({ compact = false }: { compact?: boolean }) {

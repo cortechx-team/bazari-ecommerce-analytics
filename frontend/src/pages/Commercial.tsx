@@ -278,7 +278,7 @@ export function Commercial() {
             </>
           )
         }
-        footnote="No Looker este gráfico se chamava “Lucro por categoria”. O dataset não tem custo dos produtos, então a medida é receita."
+        footnote="O dataset não tem custo dos produtos, então a medida é receita, não lucro."
         empty={data?.revenueByCategory.length === 0}
         {...state}
       >

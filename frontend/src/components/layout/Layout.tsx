@@ -101,7 +101,7 @@ export function Layout() {
           <footer className="footer">
             <div className="container">
               <span>
-                Fonte dos dados: <code>{meta.data?.source ?? 'cortechx_dw'}</code> · cubo agregado (JSON)
+                Fonte dos dados: <code>{meta.data?.source ?? 'bazari-analytics.marts'}</code> · cubo agregado (JSON)
               </span>
               <span>
                 Última atualização:{' '}
