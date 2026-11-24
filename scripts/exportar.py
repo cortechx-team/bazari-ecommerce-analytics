@@ -497,7 +497,7 @@ def export_cube(
         "cube": cube,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=_json_default) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':'), default=_json_default) + "\n", encoding="utf-8")
 
 
 def _json_default(value: Any) -> Any:

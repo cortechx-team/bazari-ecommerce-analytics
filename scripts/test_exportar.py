@@ -30,7 +30,7 @@ class FakeBigQueryClient:
 
     def query(self, query):
         self.queries.append(query)
-        if "SUM(item_price_amount) AS item_price_amount" in query:
+        if "item_price_amount) AS item_price_amount" in query:
             return FakeJob([
                 FakeRow({
                     "month": "2018-01",
