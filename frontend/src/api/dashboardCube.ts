@@ -33,8 +33,6 @@ interface DeliveryRow {
   month: string;
   state: CubeFilter;
   category: CubeFilter;
-  seller_id: string;
-  seller_state: string | null;
   distance_band: string;
   order_count: number;
   delivered_order_count: number;
@@ -44,6 +42,14 @@ interface DeliveryRow {
   freight_order_count: number;
   total_distance_km: number;
   distance_order_count: number;
+}
+
+interface SellerDelayRateRow {
+  period: string;
+  state: CubeFilter;
+  category: CubeFilter;
+  active_sellers: number;
+  delayed_sellers: number;
 }
 
 interface RepurchaseRow {
@@ -114,6 +120,7 @@ interface DashboardCube {
   cube: {
     orders: OrderRow[];
     deliveries: DeliveryRow[];
+    seller_delay_rates: SellerDelayRateRow[];
     customer_repurchase: RepurchaseRow[];
     customer_value: CustomerValueRow[];
     customer_frequency: FrequencyRow[];
@@ -140,6 +147,7 @@ function isDashboardCube(value: unknown): value is DashboardCube {
     !!snapshot.cube &&
     Array.isArray(snapshot.cube.orders) &&
     Array.isArray(snapshot.cube.deliveries) &&
+    Array.isArray(snapshot.cube.seller_delay_rates) &&
     Array.isArray(snapshot.cube.customer_repurchase) &&
     Array.isArray(snapshot.cube.customer_value) &&
     Array.isArray(snapshot.cube.customer_frequency) &&
@@ -295,15 +303,6 @@ function deliveryTotals(rows: DeliveryRow[]) {
   const freight = rows.reduce((sum, row) => sum + value(row.total_freight_amount), 0);
   const distanceCount = rows.reduce((sum, row) => sum + value(row.distance_order_count), 0);
   const distance = rows.reduce((sum, row) => sum + value(row.total_distance_km), 0);
-  const sellers = new Map<string, { delivered: number; delayed: number }>();
-  for (const row of rows) {
-    if (row.seller_id === 'ALL') continue;
-    const seller = sellers.get(row.seller_id) ?? { delivered: 0, delayed: 0 };
-    seller.delivered += value(row.delivered_order_count);
-    seller.delayed += value(row.delayed_order_count);
-    sellers.set(row.seller_id, seller);
-  }
-  const activeSellers = [...sellers.values()].filter((seller) => seller.delivered > 0);
   return {
     orders,
     delivered,
@@ -313,9 +312,6 @@ function deliveryTotals(rows: DeliveryRow[]) {
     undeliveredOrders: Math.max(0, orders - delivered),
     avgFreight: freightCount ? freight / freightCount : 0,
     avgDistanceKm: distanceCount ? distance / distanceCount : 0,
-    sellersWithDelayRate: activeSellers.length
-      ? activeSellers.filter((seller) => seller.delayed > 0).length / activeSellers.length
-      : 0,
   };
 }
 
@@ -646,21 +642,23 @@ function logisticsByCategory(cube: DashboardCube, filters: Filters, months: stri
   });
 }
 
-function topDelayedSellers(cube: DashboardCube, filters: Filters, months: string[]) {
-  const rows = deliveryRows(cube, filters, months).filter((row) => row.seller_id !== 'ALL');
-  return [...groupBy(rows, (row) => row.seller_id)]
-    .map(([sellerId, group]) => {
-      const totals = deliveryTotals(group);
-      return {
-        sellerId,
-        state: group.find((row) => row.seller_state)?.seller_state ?? 'unknown',
-        orders: totals.delivered,
-        delayRate: totals.delayRate,
-        avgDelayDays: totals.avgDelayDays,
-      };
-    })
-    .filter((row) => row.orders >= 900)
-    .sort((a, b) => b.delayRate - a.delayRate);
+function sellersWithDelayRate(cube: DashboardCube, period: string | null, filters: Filters): number {
+  if (!period) return 0;
+  const row = cube.cube.seller_delay_rates.find(
+    (candidate) =>
+      candidate.period === period &&
+      candidate.state === (filters.state ?? 'ALL') &&
+      candidate.category === (filters.category ?? 'ALL'),
+  );
+  const activeSellers = value(row?.active_sellers);
+  return activeSellers ? value(row?.delayed_sellers) / activeSellers : 0;
+}
+
+function previousSellerMetricPeriod(period: Filters['period']): string | null {
+  if (period === '2017') return '2016';
+  if (period === '2018') return '2017';
+  if (period === 'last-12m') return 'previous-12m';
+  return null;
 }
 
 export function logisticsFromCube(cube: DashboardCube, filters: Filters): LogisticsData {
@@ -674,7 +672,7 @@ export function logisticsFromCube(cube: DashboardCube, filters: Filters): Logist
     kpis: {
       delayRate: metrics.delayRate,
       avgDelayDays: metrics.avgDelayDays,
-      sellersWithDelayRate: metrics.sellersWithDelayRate,
+      sellersWithDelayRate: sellersWithDelayRate(cube, filters.period, filters),
       undeliveredOrders: metrics.undeliveredOrders,
       avgFreight: metrics.avgFreight,
       avgDistanceKm: metrics.avgDistanceKm,
@@ -683,7 +681,11 @@ export function logisticsFromCube(cube: DashboardCube, filters: Filters): Logist
       ? {
           delayRate: previousMetrics.delayRate,
           avgDelayDays: previousMetrics.avgDelayDays,
-          sellersWithDelayRate: previousMetrics.sellersWithDelayRate,
+          sellersWithDelayRate: sellersWithDelayRate(
+            cube,
+            previousSellerMetricPeriod(filters.period),
+            filters,
+          ),
           undeliveredOrders: previousMetrics.undeliveredOrders,
           avgFreight: previousMetrics.avgFreight,
           avgDistanceKm: previousMetrics.avgDistanceKm,
@@ -695,6 +697,5 @@ export function logisticsFromCube(cube: DashboardCube, filters: Filters): Logist
     flowByState: flowByState(cube, filters, months),
     delayByDistance: byDistance(cube, filters, months),
     byCategory: logisticsByCategory(cube, filters, months),
-    topDelayedSellers: topDelayedSellers(cube, filters, months),
   };
 }

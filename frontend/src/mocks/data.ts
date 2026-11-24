@@ -407,13 +407,5 @@ export function logistics(filters: Filters): LogisticsData {
     byCategory: filters.category
       ? byCat.filter((c) => c.category === filters.category)
       : byCat.map((c) => ({ ...c, orders: Math.round(c.orders * mult) })),
-    topDelayedSellers: [
-      { sellerId: '6560211a19b4f7924c4ff06f30e3373b', state: 'SP', orders: 1850, delayRate: 0.178, avgDelayDays: 12.4 },
-      { sellerId: '4a3ca9315b744ce9f4e9374361493884', state: 'SP', orders: 1520, delayRate: 0.154, avgDelayDays: 10.8 },
-      { sellerId: '1f50f920176fa81dd99806af293237def', state: 'RJ', orders: 1180, delayRate: 0.141, avgDelayDays: 11.2 },
-      { sellerId: 'da8622b1670b4e3a84d32b85ff464abc', state: 'MG', orders: 1040, delayRate: 0.128, avgDelayDays: 9.6 },
-      { sellerId: '7c67e1448b00f6e969d365cea6b010ab', state: 'SP', orders: 980, delayRate: 0.119, avgDelayDays: 8.9 },
-      { sellerId: 'cc419e0650a3c5ba77189a1882b7556a', state: 'PR', orders: 950, delayRate: 0.105, avgDelayDays: 8.2 },
-    ],
   };
 }

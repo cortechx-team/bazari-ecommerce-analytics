@@ -54,8 +54,9 @@ somente pelo script/workflow e nunca é enviada ao navegador.
 `dashboard.json` contém `generated_at`, opções de filtro e cubos agregados das sete tabelas
 do BigQuery. Os cubos mantêm totais e quebras por mês, UF e categoria para que os filtros
 de período, estado e categoria continuem funcionando. `customer_unique_id` e coordenadas
-não são publicados; o ID do vendedor aparece apenas nos agregados do ranking logístico.
-O arquivo é público junto com o frontend; não publique nele campos identificáveis de clientes.
+não são publicados. IDs de vendedores também não são incluídos: o KPI de vendedores com
+atraso usa contagens agregadas por período, UF e categoria. O arquivo é público junto com o
+frontend; não publique nele campos identificáveis de clientes.
 
 ## Estrutura
 

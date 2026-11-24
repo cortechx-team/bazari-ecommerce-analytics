@@ -20,7 +20,6 @@ import { comparisonLabel } from '../lib/period';
 const CORAL_SOFT = scaleColor(ALERT_SCALE, 0.45);
 /** Volume mínimo para o ranking de atraso por categoria não ser ruído de amostra pequena */
 const MIN_ORDERS = 100;
-const SELLER_NOTE = 'O dataset não tem transportadora; o vendedor é usado como referência.';
 
 /** "1.000 a 2.000 km" -> "1–2 mil" (rótulo curto do eixo; o tooltip mostra o nome completo) */
 function shortBand(band: string): string {
@@ -74,7 +73,6 @@ export function Logistics() {
   const volumeRanking = [...byCategory].sort((a, b) => b.orders - a.orders).slice(0, 10);
   const maxCatDelay = Math.max(0, ...byCategory.map((c) => c.delayRate));
   const top3Delay = new Set(delayRanking.slice(0, 3).map((c) => c.category));
-  const maxSellerDelay = data ? Math.max(...data.topDelayedSellers.map((s) => s.delayRate)) : 1;
 
   // Ordenado por compras, com "Outros" sempre por último
   const flowRaw = data?.flowByState ?? [];
@@ -420,50 +418,6 @@ export function Logistics() {
         )}
       </Panel>
 
-      <Panel
-        span={12}
-        title="Quais vendedores mais atrasam entregas?"
-        subtitle="Vendedores com mais de 900 pedidos, ordenados pela taxa de atraso"
-        footnote={SELLER_NOTE}
-        bodyHeight={300}
-        {...state}
-      >
-        {data && (
-          <DataTable
-            caption="Vendedores com maior taxa de atraso"
-            rows={data.topDelayedSellers}
-            rowKey={(r) => r.sellerId}
-            initialSort={{ key: 'delayRate', dir: 'desc' }}
-            columns={[
-              {
-                key: 'seller',
-                header: 'Vendedor',
-                render: (s) => (
-                  <span className="mono" title={s.sellerId}>
-                    {s.sellerId.slice(0, 12)}…
-                  </span>
-                ),
-              },
-              { key: 'state', header: 'UF', render: (s) => s.state },
-              { key: 'orders', header: 'Pedidos', numeric: true, sortValue: (s) => s.orders, render: (s) => formatNumber(s.orders) },
-              {
-                key: 'days',
-                header: 'Dias de atraso',
-                numeric: true,
-                sortValue: (s) => s.avgDelayDays,
-                render: (s) => formatNumber(s.avgDelayDays, 1),
-              },
-              {
-                key: 'delayRate',
-                header: 'Taxa de atraso',
-                numeric: true,
-                sortValue: (s) => s.delayRate,
-                render: (s, i) => <RateCell value={s.delayRate} max={maxSellerDelay} strong={i < 3} />,
-              },
-            ]}
-          />
-        )}
-      </Panel>
     </div>
   );
 }

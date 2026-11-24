@@ -21,9 +21,8 @@ BigQuery ("Métrica inválida"/"Dimensão inválida"); todas foram recriadas aqu
 | Valor médio do frete por categoria | **quebrado** | Coluna "Frete médio" na tabela de detalhe por categoria |
 | Relação da categoria do produto com o atraso | **quebrado** | Ranking de atraso por categoria (mesma pergunta) |
 
-**Novos, por análise:** atraso por mês (quando o problema aconteceu), atraso por faixa de
-distância (explica parte do atraso por estado) e vendedores que mais atrasam (com a nota da
-transportadora).
+**Novos, por análise:** atraso por mês (quando o problema aconteceu) e atraso por faixa de
+distância (explica parte do atraso por estado).
 
 ## Comercial 1, 2 e 3 → página **Comercial**
 

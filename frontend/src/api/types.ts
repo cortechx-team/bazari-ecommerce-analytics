@@ -132,11 +132,4 @@ export interface LogisticsData {
   delayByDistance: { band: string; delayRate: number; orders: number }[];
   /** Uma linha por categoria: volume, atraso e frete (tabela de detalhe) */
   byCategory: CategoryLogistics[];
-  topDelayedSellers: {
-    sellerId: string;
-    state: string;
-    orders: number;
-    delayRate: number;
-    avgDelayDays: number;
-  }[];
 }
