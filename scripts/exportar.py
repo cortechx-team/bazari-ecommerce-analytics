@@ -16,6 +16,7 @@ from google.cloud import bigquery
 
 DEFAULT_PROJECT = "bazari-analytics"
 DEFAULT_DATASET = "marts"
+DEFAULT_ML_DATASET = "ml"
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "frontend" / "public" / "data" / "dashboard.json"
 IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 CUBE_COLUMNS = {
@@ -44,6 +45,18 @@ CUBE_COLUMNS = {
     "products": {
         "category", "products", "avg_weight_g", "avg_length_cm", "avg_height_cm",
         "avg_width_cm", "Record Count",
+    },
+}
+MODEL_COLUMNS = {
+    "customer_segments_ltv": {
+        "rfm_segment", "clientes", "pct_base", "pct_receita", "ticket_mediano_pedido",
+        "taxa_retorno", "ltv_6m_por_cliente", "valor_futuro_6m_segmento", "frase", "acao",
+        "uplift_premissa", "impacto_estimado_brl", "data_referencia",
+    },
+    "delay_feature_importance": {"feature_rank", "feature", "queda_roc_auc"},
+    "delay_risk_by_region": {
+        "tipo_agrupamento", "grupo", "pedidos", "atrasos_observados", "taxa_atraso_observada",
+        "pct_pedidos_com_alerta", "precisao_alertas", "volume_suficiente", "limiar_decisao",
     },
 }
 
@@ -520,6 +533,18 @@ def build_queries(project: str, dataset: str) -> dict[str, str]:
     }
 
 
+def build_model_queries(project: str, ml_dataset: str) -> dict[str, str]:
+    """Return queries for the aggregated ML outputs, which do not follow the dashboard filters."""
+    return {
+        name: f"SELECT {', '.join(sorted(columns))} FROM {_table(project, ml_dataset, table)}"
+        for name, columns, table in (
+            ("customer_segments_ltv", MODEL_COLUMNS["customer_segments_ltv"], "ltv_bazari__segments"),
+            ("delay_feature_importance", MODEL_COLUMNS["delay_feature_importance"], "delivery_feature_importance"),
+            ("delay_risk_by_region", MODEL_COLUMNS["delay_risk_by_region"], "delivery_risk_by_region"),
+        )
+    }
+
+
 def _run_queries(
     client: bigquery.Client,
     queries: dict[str, str],
@@ -542,8 +567,10 @@ def export_cube(
     project: str,
     dataset: str,
     output: Path,
+    ml_dataset: str = DEFAULT_ML_DATASET,
 ) -> None:
     cube = _run_queries(client, build_queries(project, dataset), CUBE_COLUMNS, "cube")
+    models = _run_queries(client, build_model_queries(project, ml_dataset), MODEL_COLUMNS, "models")
 
     orders = cube["orders"]
     months = sorted({row["month"] for row in orders if row["month"] != "ALL"})
@@ -560,6 +587,7 @@ def export_cube(
             "max_month": months[-1] if months else None,
         },
         "cube": cube,
+        "models": models,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':'), default=_json_default) + "\n", encoding="utf-8")
@@ -577,6 +605,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", default=os.getenv("BQ_PROJECT_ID", DEFAULT_PROJECT))
     parser.add_argument("--dataset", default=os.getenv("BQ_DATASET_ID", DEFAULT_DATASET))
+    parser.add_argument("--ml-dataset", default=os.getenv("BQ_ML_DATASET_ID", DEFAULT_ML_DATASET))
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     return parser.parse_args()
 
@@ -585,8 +614,9 @@ def main() -> None:
     args = parse_args()
     project = _validate_identifier(args.project, "Projeto BigQuery")
     dataset = _validate_identifier(args.dataset, "Dataset BigQuery")
+    ml_dataset = _validate_identifier(args.ml_dataset, "Dataset de ML")
     client = bigquery.Client(project=project)
-    export_cube(client, project, dataset, args.output)
+    export_cube(client, project, dataset, args.output, ml_dataset)
     print(f"Dados agregados exportados para {args.output}")
 
 

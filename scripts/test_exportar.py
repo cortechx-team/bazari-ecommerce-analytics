@@ -6,6 +6,7 @@ from pathlib import Path
 
 from scripts.exportar import (
     _validate_identifier,
+    build_model_queries,
     build_queries,
     export_cube,
 )
@@ -88,6 +89,16 @@ class ExportarTests(unittest.TestCase):
         self.assertNotIn("seller_id", queries["deliveries"])
         self.assertTrue(all("{" not in query and "}" not in query for query in queries.values()))
 
+    def test_build_model_queries_reads_only_the_ml_dataset(self):
+        queries = build_model_queries("bazari-analytics", "ml")
+
+        self.assertEqual(
+            set(queries),
+            {"customer_segments_ltv", "delay_feature_importance", "delay_risk_by_region"},
+        )
+        self.assertTrue(all("`bazari-analytics.ml." in query for query in queries.values()))
+        self.assertNotIn("SELECT *", "".join(queries.values()))
+
     def test_export_serializes_an_aggregate_snapshot(self):
         client = FakeBigQueryClient()
         with tempfile.TemporaryDirectory() as directory:
@@ -95,12 +106,16 @@ class ExportarTests(unittest.TestCase):
             export_cube(client, "bazari-analytics", "marts", output)
             snapshot = json.loads(output.read_text(encoding="utf-8"))
 
-        self.assertEqual(len(client.queries), 11)
+        self.assertEqual(len(client.queries), 14)
         self.assertEqual(snapshot["project_id"], "bazari-analytics")
         self.assertEqual(snapshot["filters"]["states"], ["SP"])
         self.assertEqual(snapshot["filters"]["categories"], ["books"])
         self.assertEqual(snapshot["cube"]["orders"][0]["item_price_amount"], 12.34)
         self.assertNotIn("customer_unique_id", snapshot)
+        self.assertEqual(
+            set(snapshot["models"]),
+            {"customer_segments_ltv", "delay_feature_importance", "delay_risk_by_region"},
+        )
 
     def test_export_rejects_unapproved_customer_identifiers(self):
         with tempfile.TemporaryDirectory() as directory:
