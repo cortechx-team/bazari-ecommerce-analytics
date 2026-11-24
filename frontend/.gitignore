@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.log
+
+# Artefatos locais de design (capturas de revisão, briefs)
+.impeccable/
+*.tsbuildinfo
