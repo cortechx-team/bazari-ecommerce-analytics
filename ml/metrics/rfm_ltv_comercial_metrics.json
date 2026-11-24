@@ -1,0 +1,94 @@
+{
+  "gerado_em": "2026-11-17T16:35:47",
+  "fonte": "BigQuery: bazari-analytics.marts",
+  "metodo_ltv": "pedidos esperados por cliente x ticket futuro, por segmento RFM, horizonte de 6 meses",
+  "janelas": {
+    "calibracao": {
+      "corte": "2017-09-01",
+      "horizonte_meses": 6
+    },
+    "teste": {
+      "corte": "2018-03-01",
+      "horizonte_meses": 6
+    }
+  },
+  "validacao_base": {
+    "linhas_mart": 94983,
+    "customer_unique_id_unico": true,
+    "nulos_por_coluna": {},
+    "pedidos_validos_sem_valor": 0,
+    "clientes_com_pedido_valido": 94983,
+    "receita_pedidos_validos": 15735527.03,
+    "receita_mart": 15735527.030000001,
+    "taxa_recompra": 0.030394912773864798,
+    "data_referencia": "2018-10-17",
+    "ultima_compra_valida": "2018-09-03",
+    "recencia_minima_dias": 44,
+    "clientes_na_dim": 96096,
+    "clientes_da_dim_fora_da_mart": 1113,
+    "clientes_da_mart_fora_da_dim": 0,
+    "clientes_batem_com_mart": true,
+    "receita_bate_com_mart": true
+  },
+  "replicacao_mart": {
+    "clientes_so_de_um_lado": 0,
+    "recency_score_igual": 1.0,
+    "frequency_score_igual": 1.0,
+    "monetary_score_igual": 1.0,
+    "rfm_segment_igual": 1.0
+  },
+  "ltv": {
+    "wape_segmentado": 0.317675884754736,
+    "wape_baseline_sem_segmento": 0.484901896066031,
+    "erro_total_pct": 0.30774708069188783,
+    "por_segmento": {
+      "campeões": {
+        "clientes": 752,
+        "receita_real": 8753.72,
+        "receita_prevista": 11329.551914054837,
+        "erro_pct": 0.29425568947314257
+      },
+      "fiéis": {
+        "clientes": 930,
+        "receita_real": 4068.39,
+        "receita_prevista": 3863.596863249637,
+        "erro_pct": -0.05033763644841397
+      },
+      "novos de alto valor": {
+        "clientes": 8518,
+        "receita_real": 20426.84,
+        "receita_prevista": 20100.329377817856,
+        "erro_pct": -0.015984392210549665
+      },
+      "novos": {
+        "clientes": 13378,
+        "receita_real": 23487.63,
+        "receita_prevista": 37869.09701323251,
+        "erro_pct": 0.6122996238118749
+      },
+      "precisam de atenção": {
+        "clientes": 10967,
+        "receita_real": 16092.08,
+        "receita_prevista": 24411.205428637626,
+        "erro_pct": 0.5169701759273895
+      },
+      "em risco": {
+        "clientes": 8416,
+        "receita_real": 17979.32,
+        "receita_prevista": 18755.4182781457,
+        "erro_pct": 0.04316616413444439
+      },
+      "hibernando": {
+        "clientes": 13661,
+        "receita_real": 16214.73,
+        "receita_prevista": 23629.437695096356,
+        "erro_pct": 0.4572822177795348
+      }
+    }
+  },
+  "estabilidade": {
+    "max_variacao_participacao_pp": 0.7644723957391159,
+    "pct_clientes_mesmo_segmento": 0.39661611843585476,
+    "correlacao_ranking_ltv_entre_janelas": 0.8928571428571429
+  }
+}

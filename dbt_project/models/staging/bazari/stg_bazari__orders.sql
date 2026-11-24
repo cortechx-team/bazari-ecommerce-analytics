@@ -19,7 +19,9 @@ renamed as (
         cast(order_approved_at as timestamp) as approved_at,
         cast(order_delivered_carrier_date as timestamp) as delivered_carrier_at,
         cast(order_delivered_customer_date as timestamp) as delivered_at,
-        cast(order_estimated_delivery_date as date) as estimated_delivery_date
+        -- A fonte vem como texto com horário ('2017-03-01 00:00:00'), que o
+        -- BigQuery não converte direto para date: passa por timestamp antes
+        cast(cast(order_estimated_delivery_date as timestamp) as date) as estimated_delivery_date
 
     from source
 

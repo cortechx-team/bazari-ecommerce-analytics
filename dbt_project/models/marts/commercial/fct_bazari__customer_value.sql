@@ -15,7 +15,7 @@ reference_date as (
     -- Data da última compra do dataset inteiro (17/10/2018), usada como "hoje"
     -- no cálculo da recência. Com a data atual, todo mundo teria milhares de
     -- dias de recência e a métrica perderia o sentido.
-    select to_date(max(purchased_at)) as reference_dt
+    select date(max(purchased_at)) as reference_dt
     from {{ ref('stg_bazari__orders') }}
 ),
 
@@ -26,7 +26,7 @@ customer_totals as (
         customer_unique_id,
         count(distinct order_id) as total_orders_count,
         sum(item_price_amount + freight_value_amount) as ltv_total_spent_amount,
-        to_date(max(purchased_at)) as last_purchase_dt
+        date(max(purchased_at)) as last_purchase_dt
     from valid_order_items
     group by customer_unique_id
 ),
@@ -37,7 +37,7 @@ customer_metrics as (
         ct.total_orders_count,
         ct.ltv_total_spent_amount,
         ct.ltv_total_spent_amount / ct.total_orders_count as avg_ticket_amount,
-        datediff(rd.reference_dt, ct.last_purchase_dt) as recency_days
+        date_diff(rd.reference_dt, ct.last_purchase_dt, day) as recency_days
     from customer_totals as ct
     cross join reference_date as rd
 ),

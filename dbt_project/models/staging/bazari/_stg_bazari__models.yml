@@ -157,6 +157,8 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
+                # Sem aspas: review_score é inteiro e o BigQuery não compara INT64 com texto
+                quote: false
 
       - name: review_comment_title
         description: "Título da avaliação, convertido para texto e sem espaços nas extremidades."

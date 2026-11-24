@@ -1,0 +1,391 @@
+{
+  "gerado_em": "2026-11-23T11:20:13",
+  "fonte": "BigQuery: bazari-analytics.marts",
+  "versao_modelo": "lightgbm_balanced_v1",
+  "base": {
+    "pedidos_total": 99441,
+    "pedidos_sem_entrega_removidos": 2965,
+    "pedidos_entregues": 96476,
+    "taxa_atraso_entregues": 0.08112898544715784,
+    "limpeza": {
+      "entrada": 96476,
+      "sem_approved_at_removidos": 14,
+      "frete_extremo_removidos": 5,
+      "prazo_negativo_removidos": 4,
+      "prazo_extremo_removidos": 7,
+      "saida": 96446
+    }
+  },
+  "divisao_por_data": {
+    "criterio": "ordem de approved_at; 80% mais antigos = treino, 20% mais recentes = teste; validacao = 20% mais recentes do treino",
+    "treino_ajuste": {
+      "pedidos": 61724,
+      "inicio": "2016-09-15",
+      "fim": "2018-03-20",
+      "proporcao_atraso": 0.0899164020478258
+    },
+    "validacao": {
+      "pedidos": 15432,
+      "inicio": "2018-03-20",
+      "fim": "2018-05-26",
+      "proporcao_atraso": 0.08138932089165371
+    },
+    "teste": {
+      "pedidos": 19290,
+      "inicio": "2018-05-26",
+      "fim": "2018-08-29",
+      "proporcao_atraso": 0.05272161741835148
+    }
+  },
+  "variaveis": {
+    "numericas": [
+      "distance_km_amount",
+      "total_freight_amount",
+      "prazo_prometido_dias",
+      "mes_compra",
+      "dia_semana",
+      "frete_por_km",
+      "n_items",
+      "total_weight_g",
+      "total_volume_cm3",
+      "mesmo_estado",
+      "taxa_atraso_vendedor"
+    ],
+    "estados": [
+      "customer_state",
+      "seller_state"
+    ],
+    "categoria": [
+      "category_name"
+    ]
+  },
+  "desbalanceamento": "class_weight='balanced' nos dois modelos",
+  "modelos": {
+    "regressão logística": {
+      "limiar": 0.73,
+      "precisao_atrasa": 0.09279881217520415,
+      "recall_atrasa": 0.24582104228121926,
+      "f1_atrasa": 0.13473457289140395,
+      "roc_auc": 0.712987998422914,
+      "pr_auc": 0.10796659685758893,
+      "pct_pedidos_com_alerta": 0.13965785381026438,
+      "verdadeiros_positivos": 250,
+      "falsos_positivos": 2444,
+      "falsos_negativos": 767,
+      "verdadeiros_negativos": 15829
+    },
+    "LightGBM": {
+      "limiar": 0.61,
+      "precisao_atrasa": 0.13578826237054084,
+      "recall_atrasa": 0.464110127826942,
+      "f1_atrasa": 0.21010460716670376,
+      "roc_auc": 0.7427873525968349,
+      "pr_auc": 0.12099016639433634,
+      "pct_pedidos_com_alerta": 0.18019699326075686,
+      "verdadeiros_positivos": 472,
+      "falsos_positivos": 3004,
+      "falsos_negativos": 545,
+      "verdadeiros_negativos": 15269
+    }
+  },
+  "lightgbm_parametros": {
+    "subsample_freq": 0,
+    "subsample": 1.0,
+    "reg_lambda": 0.1,
+    "reg_alpha": 0.1,
+    "num_leaves": 31,
+    "n_estimators": 250,
+    "min_child_samples": 50,
+    "max_depth": 4,
+    "learning_rate": 0.08,
+    "colsample_bytree": 0.8
+  },
+  "lightgbm_roc_auc_validacao_cruzada_por_tempo": 0.6560068689082783,
+  "limiar": {
+    "escolhido_por_modelo": {
+      "regressão logística": 0.73,
+      "LightGBM": 0.61
+    },
+    "premissa_custo_atraso_nao_avisado_x_alerta_desnecessario": 10,
+    "metodo": "menor custo total (alertas falsos + custo x atrasos nao avisados) na validacao",
+    "sensibilidade_validacao": [
+      {
+        "modelo": "regressão logística",
+        "atraso_nao_avisado_custa_x": 5,
+        "limiar": 0.84,
+        "% pedidos com alerta": 11.0096,
+        "recall": 0.2795,
+        "precisão": 0.2066
+      },
+      {
+        "modelo": "regressão logística",
+        "atraso_nao_avisado_custa_x": 10,
+        "limiar": 0.73,
+        "% pedidos com alerta": 29.1731,
+        "recall": 0.5868,
+        "precisão": 0.1637
+      },
+      {
+        "modelo": "regressão logística",
+        "atraso_nao_avisado_custa_x": 20,
+        "limiar": 0.57,
+        "% pedidos com alerta": 62.9795,
+        "recall": 0.8623,
+        "precisão": 0.1114
+      },
+      {
+        "modelo": "LightGBM",
+        "atraso_nao_avisado_custa_x": 5,
+        "limiar": 0.8,
+        "% pedidos com alerta": 7.0503,
+        "recall": 0.2365,
+        "precisão": 0.273
+      },
+      {
+        "modelo": "LightGBM",
+        "atraso_nao_avisado_custa_x": 10,
+        "limiar": 0.61,
+        "% pedidos com alerta": 31.3699,
+        "recall": 0.6139,
+        "precisão": 0.1593
+      },
+      {
+        "modelo": "LightGBM",
+        "atraso_nao_avisado_custa_x": 20,
+        "limiar": 0.49,
+        "% pedidos com alerta": 53.0651,
+        "recall": 0.785,
+        "precisão": 0.1204
+      }
+    ],
+    "efeito_no_teste_lightgbm": [
+      {
+        "limiar": 0.3,
+        "precisao_atrasa": 0.0761,
+        "recall_atrasa": 0.9194,
+        "f1_atrasa": 0.1405,
+        "roc_auc": 0.7428,
+        "pr_auc": 0.121,
+        "pct_pedidos_com_alerta": 0.6372,
+        "verdadeiros_positivos": 935,
+        "falsos_positivos": 11356,
+        "falsos_negativos": 82,
+        "verdadeiros_negativos": 6917
+      },
+      {
+        "limiar": 0.4,
+        "precisao_atrasa": 0.0894,
+        "recall_atrasa": 0.8191,
+        "f1_atrasa": 0.1612,
+        "roc_auc": 0.7428,
+        "pr_auc": 0.121,
+        "pct_pedidos_com_alerta": 0.4829,
+        "verdadeiros_positivos": 833,
+        "falsos_positivos": 8483,
+        "falsos_negativos": 184,
+        "verdadeiros_negativos": 9790
+      },
+      {
+        "limiar": 0.5,
+        "precisao_atrasa": 0.1066,
+        "recall_atrasa": 0.649,
+        "f1_atrasa": 0.1832,
+        "roc_auc": 0.7428,
+        "pr_auc": 0.121,
+        "pct_pedidos_com_alerta": 0.3209,
+        "verdadeiros_positivos": 660,
+        "falsos_positivos": 5530,
+        "falsos_negativos": 357,
+        "verdadeiros_negativos": 12743
+      },
+      {
+        "limiar": 0.6,
+        "precisao_atrasa": 0.13,
+        "recall_atrasa": 0.4759,
+        "f1_atrasa": 0.2042,
+        "roc_auc": 0.7428,
+        "pr_auc": 0.121,
+        "pct_pedidos_com_alerta": 0.193,
+        "verdadeiros_positivos": 484,
+        "falsos_positivos": 3239,
+        "falsos_negativos": 533,
+        "verdadeiros_negativos": 15034
+      },
+      {
+        "limiar": 0.61,
+        "precisao_atrasa": 0.1358,
+        "recall_atrasa": 0.4641,
+        "f1_atrasa": 0.2101,
+        "roc_auc": 0.7428,
+        "pr_auc": 0.121,
+        "pct_pedidos_com_alerta": 0.1802,
+        "verdadeiros_positivos": 472,
+        "falsos_positivos": 3004,
+        "falsos_negativos": 545,
+        "verdadeiros_negativos": 15269
+      },
+      {
+        "limiar": 0.7,
+        "precisao_atrasa": 0.1472,
+        "recall_atrasa": 0.237,
+        "f1_atrasa": 0.1816,
+        "roc_auc": 0.7428,
+        "pr_auc": 0.121,
+        "pct_pedidos_com_alerta": 0.0849,
+        "verdadeiros_positivos": 241,
+        "falsos_positivos": 1396,
+        "falsos_negativos": 776,
+        "verdadeiros_negativos": 16877
+      }
+    ]
+  },
+  "custo_por_estrategia_teste": [
+    {
+      "estrategia": "não alertar nenhum pedido",
+      "alertas_desnecessarios": 0,
+      "atrasos_nao_avisados": 1017,
+      "custo_total": 10170,
+      "economia_vs_nao_alertar": 0.0
+    },
+    {
+      "estrategia": "alertar todos os pedidos",
+      "alertas_desnecessarios": 18273,
+      "atrasos_nao_avisados": 0,
+      "custo_total": 18273,
+      "economia_vs_nao_alertar": -0.7968
+    },
+    {
+      "estrategia": "regressão logística",
+      "alertas_desnecessarios": 2444,
+      "atrasos_nao_avisados": 767,
+      "custo_total": 10114,
+      "economia_vs_nao_alertar": 0.0055
+    },
+    {
+      "estrategia": "LightGBM (final)",
+      "alertas_desnecessarios": 3004,
+      "atrasos_nao_avisados": 545,
+      "custo_total": 8454,
+      "economia_vs_nao_alertar": 0.1687
+    }
+  ],
+  "ablacao_grupos_de_variaveis": [
+    {
+      "grupo": "modelo completo",
+      "roc_auc_validacao": 0.7104,
+      "roc_auc_teste": 0.74279,
+      "ganho_do_grupo_na_validacao": 0.0
+    },
+    {
+      "grupo": "sem histórico do vendedor",
+      "roc_auc_validacao": 0.68078,
+      "roc_auc_teste": 0.77429,
+      "ganho_do_grupo_na_validacao": 0.02961
+    },
+    {
+      "grupo": "sem peso, volume e nº de itens",
+      "roc_auc_validacao": 0.69684,
+      "roc_auc_teste": 0.74698,
+      "ganho_do_grupo_na_validacao": 0.01356
+    },
+    {
+      "grupo": "sem estado do vendedor e mesmo estado",
+      "roc_auc_validacao": 0.69508,
+      "roc_auc_teste": 0.73569,
+      "ganho_do_grupo_na_validacao": 0.01532
+    },
+    {
+      "grupo": "sem dia da semana",
+      "roc_auc_validacao": 0.69823,
+      "roc_auc_teste": 0.73602,
+      "ganho_do_grupo_na_validacao": 0.01217
+    }
+  ],
+  "importancia_por_permutacao": [
+    {
+      "ranking": 1,
+      "variavel": "prazo_prometido_dias",
+      "queda_roc_auc": 0.31238,
+      "desvio": 0.00406
+    },
+    {
+      "ranking": 2,
+      "variavel": "seller_state",
+      "queda_roc_auc": 0.00735,
+      "desvio": 0.00042
+    },
+    {
+      "ranking": 3,
+      "variavel": "mes_compra",
+      "queda_roc_auc": 0.00315,
+      "desvio": 0.00025
+    },
+    {
+      "ranking": 4,
+      "variavel": "n_items",
+      "queda_roc_auc": 0.00272,
+      "desvio": 0.00113
+    },
+    {
+      "ranking": 5,
+      "variavel": "taxa_atraso_vendedor",
+      "queda_roc_auc": 0.00098,
+      "desvio": 0.0008
+    },
+    {
+      "ranking": 6,
+      "variavel": "category_name",
+      "queda_roc_auc": 0.00048,
+      "desvio": 0.00044
+    },
+    {
+      "ranking": 7,
+      "variavel": "dia_semana",
+      "queda_roc_auc": -0.00051,
+      "desvio": 0.00041
+    },
+    {
+      "ranking": 8,
+      "variavel": "distance_km_amount",
+      "queda_roc_auc": -0.00141,
+      "desvio": 0.00202
+    },
+    {
+      "ranking": 9,
+      "variavel": "total_weight_g",
+      "queda_roc_auc": -0.00169,
+      "desvio": 0.00059
+    },
+    {
+      "ranking": 10,
+      "variavel": "customer_state",
+      "queda_roc_auc": -0.00346,
+      "desvio": 0.00061
+    },
+    {
+      "ranking": 11,
+      "variavel": "total_volume_cm3",
+      "queda_roc_auc": -0.00475,
+      "desvio": 0.00126
+    },
+    {
+      "ranking": 12,
+      "variavel": "frete_por_km",
+      "queda_roc_auc": -0.01335,
+      "desvio": 0.00071
+    },
+    {
+      "ranking": 13,
+      "variavel": "mesmo_estado",
+      "queda_roc_auc": -0.01901,
+      "desvio": 0.00075
+    },
+    {
+      "ranking": 14,
+      "variavel": "total_freight_amount",
+      "queda_roc_auc": -0.02351,
+      "desvio": 0.00246
+    }
+  ],
+  "volume_minimo_por_grupo": 100
+}

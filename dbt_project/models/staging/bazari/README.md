@@ -4,7 +4,7 @@
 
 Este documento descreve as transformações, padronizações e decisões de negócio aplicadas no modelo de staging `stg_bazari__products.sql` (localizado em `dbt_project/models/staging/bazari/`).
 
-O modelo atua como a camada de limpeza inicial da tabela bruta de produtos do e-commerce Bazari (`cortechx_dw.raw.products`), preparando os dados para consumo das camadas *Intermediate* e *Marts*.
+O modelo atua como a camada de limpeza inicial da tabela bruta de produtos do e-commerce Bazari (`raw.products`), preparando os dados para consumo das camadas *Intermediate* e *Marts*.
 
 ---
 
@@ -12,7 +12,7 @@ O modelo atua como a camada de limpeza inicial da tabela bruta de produtos do e-
 
 | Atributo | Valor |
 |---|---|
-| **Fonte Raw** | `{{ source('bazari_raw', 'products') }}` (`cortechx_dw.raw.products`) |
+| **Fonte Raw** | `{{ source('bazari_raw', 'products') }}` (`raw.products`) |
 | **Modelo dbt** | `stg_bazari__products` |
 | **Materialização** | `view` |
 | **Diretório** | `dbt_project/models/staging/bazari/` |
@@ -71,7 +71,7 @@ A estratégia de tratamento de nulos seguiu as seguintes diretrizes de negócio:
 # Na pasta dbt_project
 cd dbt_project
 
-# Compilar e criar a view no Databricks
+# Compilar e criar a view no BigQuery
 dbt build --select stg_bazari__products
 ```
 ## Model: `stg_bazari__order_reviews`
@@ -81,8 +81,8 @@ dbt build --select stg_bazari__products
 Padroniza a tabela de avaliações de pedidos (`order_reviews`) consumida da fonte raw.  
 Realiza conversão de tipos, padronização de nomes de colunas e eliminação de duplicatas funcionais identificadas durante a exploração dos dados.
 
-**Fonte:** `cortechx_dw.raw.order_reviews`  
-**Destino:** `cortechx_dw.raw.stg_bazari__order_reviews` (view)
+**Fonte:** `raw.order_reviews`  
+**Destino:** `staging.stg_bazari__order_reviews` (view)
 
 ---
 
@@ -102,7 +102,7 @@ Realiza conversão de tipos, padronização de nomes de colunas e eliminação d
 
 ### Decisão de deduplicação
 
-Durante a exploração dos dados brutos (`cortechx_dw.raw.order_reviews`) foram identificadas as seguintes situações:
+Durante a exploração dos dados brutos (`raw.order_reviews`) foram identificadas as seguintes situações:
 
 #### 1. Linhas 100% idênticas
 - **Quantidade encontrada:** 0
@@ -157,5 +157,5 @@ source → renamed → deduplicated → select final
 ### Referências
 
 - Task relacionada: `stg_bazari__order_reviews` (Task #20 / #27 para testes)
-- Depende de: Task #17 (dbt configurado) e Tasks #6/#7 (dados raw no Databricks)
+- Depende de: Task #17 (dbt configurado) e Tasks #6/#7 (dados raw no BigQuery)
 - Testes e documentação YAML: Task #27
