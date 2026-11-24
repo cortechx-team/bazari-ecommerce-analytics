@@ -8,3 +8,7 @@ matplotlib
 google-cloud-bigquery
 db-dtypes
 dbt-bigquery
+numpy
+scikit-learn
+lightgbm
+ipykernel
